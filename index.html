@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noche de Juegos — Fiesta Total</title>
+  <style>
+    :root {
+      --bg: #090e1d;
+      --card: #131c36;
+      --card-2: #1c294e;
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+      --teamA: #38bdf8;
+      --teamB: #fb923c;
+      --accent: #a855f7;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --warn: #facc15;
+      --border: rgba(255,255,255,0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #2e1065, #0f172a 45%, var(--bg) 85%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: rgba(9, 14, 29, 0.96); border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-weight: 900; font-size: 0.98rem;
+      background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px;
+      border-radius: 999px; font-size: 0.74rem; background: var(--card-2); border: 1px solid var(--border);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+    .dot.on { background: var(--ok); }
+    main { max-width: 1120px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; }
+    .card {
+      background: linear-gradient(180deg, rgba(28,41,78,0.92), rgba(19,28,54,0.98));
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    input, select, button {
+      border-radius: 10px; border: 1px solid var(--border); padding: 7px 10px;
+      font-size: 0.86rem; color: var(--text); background: var(--card-2);
+    }
+    input.code { min-width: 82px; text-transform: uppercase; }
+    button { cursor: pointer; font-weight: 800; transition: transform 0.06s ease, opacity 0.15s; }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; border: none; }
+    .btn-ok { background: linear-gradient(135deg, #22c55e, #10b981); color: #052e16; border: none; }
+    .btn-warn { background: linear-gradient(135deg, #facc15, #f59e0b); color: #271500; border: none; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; }
+    .btn-mini { padding: 4px 8px; font-size: 0.74rem; border-radius: 8px; }
+    .scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .score-box {
+      background: var(--card-2); border-radius: 12px; padding: 12px; text-align: center; border: 2px solid var(--border);
+    }
+    .score-box.team-a { border-top: 4px solid var(--teamA); }
+    .score-box.team-b { border-top: 4px solid var(--teamB); }
+    .score-box.active-team { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.5); }
+    .team-title { font-size: 1.05rem; font-weight: 900; }
+    .score-num { font-size: 2rem; font-weight: 900; color: var(--warn); }
+    .meta-bar {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between;
+      background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 0.86rem;
+    }
+    .instr-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe; font-size: 0.84rem;
+    }
+    .question { font-size: 1.25rem; font-weight: 900; margin: 8px 0 12px; }
+    .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+    .ans {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800;
+    }
+    .ans.hidden-ans .ans-text { filter: blur(7px); user-select: none; }
+    .ans.open-ans { border-color: var(--ok); background: rgba(34, 197, 94, 0.18); }
+    .strikes { display: flex; gap: 6px; margin-top: 10px; font-size: 1.4rem; }
+    .host-preview {
+      background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .host-sheet { display: grid; gap: 6px; }
+    .host-row {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    }
+    .box-center { text-align: center; padding: 14px; border-radius: 12px; background: var(--card-2); }
+    .bomb-pulse { font-size: 1.8rem; font-weight: 900; color: var(--danger); margin: 8px 0; }
+    .mime-timer { font-size: 2.6rem; font-weight: 900; color: var(--warn); }
+    .secret-word { font-size: 1.4rem; font-weight: 900; color: var(--teamA); margin: 6px 0; }
+    .called-strip {
+      display: flex; gap: 5px; overflow-x: auto; padding: 6px; margin-top: 6px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .called-chip {
+      white-space: nowrap; padding: 4px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      background: rgba(56, 189, 248, 0.18); border: 1px solid var(--teamA);
+    }
+    .called-chip.latest { background: rgba(250, 204, 21, 0.28); border-color: var(--warn); color: #fef08a; }
+
+    /* TABLAS COMPACTAS Y AJUSTABLES */
+    .cards-stack {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cards-stack.cols-1 { grid-template-columns: minmax(0, 1fr); max-width: 540px; margin-inline: auto; }
+    .cards-stack.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards-stack.single { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
+
+    .loteria-card-wrap {
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #facc15;
+      border-radius: 9px;
+      padding: 3px;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.32);
+      min-width: 0;
+    }
+    .loteria-card-wrap.won { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.65); }
+    .loteria-card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      padding: 1px 3px 3px; font-size: 0.68rem; font-weight: 900; color: #0f172a;
+    }
+    .loteria-grid-4x4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+    }
+    .loteria-cell {
+      position: relative;
+      min-width: 0;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      background: #38bdf8;
+    }
+    .loteria-cell.tone-sky { background: #0284c7; }
+    .loteria-cell.tone-red { background: #dc2626; }
+    .loteria-cell.tone-yellow { background: #eab308; }
+    .loteria-cell.tone-green { background: #16a34a; }
+    .loteria-cell.tone-pink { background: #db2777; }
+    .loteria-cell.tone-purple { background: #7e22ce; }
+    .loteria-cell.tone-orange { background: #ea580c; }
+    .loteria-cell.tone-teal { background: #0d9488; }
+    .loteria-cell.center-twin { outline: 2px dashed #fef08a; outline-offset: -2px; }
+    .loteria-cell.latest-hit { box-shadow: inset 0 0 0 3px #ffffff, 0 0 0 2px #f59e0b; z-index: 2; }
+    .cell-num-badge {
+      position: absolute; top: 2px; left: 2px; z-index: 3;
+      background: rgba(255,255,255,0.94); color: #0f172a;
+      font-size: 0.58rem; font-weight: 900; line-height: 1;
+      padding: 1.5px 3px; border-radius: 3px;
+    }
+    .cell-art {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding-top: 8px;
+    }
+    .cell-art svg { width: 46px; height: 46px; display: block; }
+    .cell-name-bar {
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 0.56rem;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      padding: 2px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .loteria-cell.marked .cell-name-bar { background: #14532d; color: #bbf7d0; }
+    .frijol-chip {
+      position: absolute; inset: 0; margin: auto;
+      width: 22px; height: 22px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #86efac, #16a34a 70%, #052e16);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+      z-index: 4; pointer-events: none;
+    }
+
+    /* NIVEL COMPACTO */
+    .cards-stack.compact .loteria-card-wrap { padding: 2px; border-width: 2px; }
+    .cards-stack.compact .loteria-card-head { font-size: 0.62rem; padding: 0 2px 2px; }
+    .cards-stack.compact .loteria-card-head .btn-mini { padding: 2px 5px; font-size: 0.6rem; }
+    .cards-stack.compact .loteria-cell { min-height: 54px; }
+    .cards-stack.compact .cell-art { padding-top: 6px; }
+    .cards-stack.compact .cell-art svg { width: 32px; height: 32px; }
+    .cards-stack.compact .cell-num-badge { font-size: 0.5rem; padding: 1px 2px; }
+    .cards-stack.compact .cell-name-bar { font-size: 0.46rem; padding: 1.5px 1px; }
+    .cards-stack.compact .frijol-chip { width: 16px; height: 16px; }
+
+    /* NIVEL MINI */
+    .cards-stack.mini { gap: 5px; }
+    .cards-stack.mini .loteria-card-wrap { padding: 2px; border-width: 1.5px; }
+    .cards-stack.mini .loteria-card-head { font-size: 0.58rem; padding: 0 2px 1px; }
+    .cards-stack.mini .loteria-card-head .btn-mini { padding: 1px 4px; font-size: 0.55rem; }
+    .cards-stack.mini .loteria-cell { min-height: 42px; }
+    .cards-stack.mini .cell-art { padding-top: 5px; }
+    .cards-stack.mini .cell-art svg { width: 24px; height: 24px; }
+    .cards-stack.mini .cell-num-badge { font-size: 0.45rem; padding: 1px 2px; }
+    .cards-stack.mini .cell-name-bar { font-size: 0.4rem; padding: 1px; }
+    .cards-stack.mini .frijol-chip { width: 13px; height: 13px; }
+
+    .lb-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+    .lb-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; display: flex; justify-content: space-between; font-weight: 700; font-size: 0.82rem; }
+    .buzzer-banner {
+      padding: 12px; border-radius: 12px; text-align: center; font-size: 1.15rem; font-weight: 900;
+      background: rgba(34, 197, 94, 0.22); border: 2px solid var(--ok); color: #bbf7d0;
+    }
+    .team-buzz-btn {
+      width: 100%; min-height: 150px; border-radius: 20px; border: none; font-size: 1.8rem; font-weight: 900; color: #fff;
+    }
+    .team-buzz-btn.a { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .team-buzz-btn.b { background: linear-gradient(135deg, #ea580c, #fb923c); }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .host-panel { border-left: 4px solid var(--warn); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab.active { background: linear-gradient(135deg, #38bdf8, #a855f7); color: #fff; border: none; }
+    .menu-drawer {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 8px;
+    }
+    #barraPresentador {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-height: 55vh; overflow-y: auto;
+      padding: 8px 10px; background: rgba(9, 14, 29, 0.97); border-top: 2px solid var(--warn);
+    }
+    #barraPresentador button { padding: 10px 12px; }
+    #barraPresentador .premios:not(:empty) { margin-bottom: 6px; }
+    button.equipo-a { background: var(--teamA); color: #06283d; border: none; }
+    button.equipo-b { background: var(--teamB); color: #2b1200; border: none; }
+    .rondas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 1.1rem; }
+    .portada {
+      position: relative; overflow: hidden; margin: 8px 0; padding: 14px 8px; border-radius: 14px; text-align: center;
+      background: linear-gradient(135deg, var(--c1), var(--c2)); border: 2px solid rgba(255,255,255,0.3);
+    }
+    .portada .iconos { font-size: 2.2rem; display: flex; justify-content: center; gap: 14px; }
+    .portada .iconos span { animation: flotar 2.4s ease-in-out infinite; }
+    .portada .iconos span:nth-child(2) { font-size: 2.9rem; animation-delay: .3s; }
+    .portada .iconos span:nth-child(3) { animation-delay: .6s; }
+    .portada strong { display: block; font-size: 1.3rem; text-shadow: 0 2px 6px rgba(0,0,0,.6); text-transform: uppercase; }
+    @keyframes flotar { 50% { transform: translateY(-7px) rotate(6deg); } }
+    .ans.open-ans { animation: voltear .5s ease; }
+    @keyframes voltear { from { transform: rotateX(90deg); } }
+    .confeti { position: fixed; top: -40px; z-index: 90; pointer-events: none; animation: caer linear forwards; }
+    @keyframes caer { to { transform: translateY(110vh) rotate(540deg); } }
+    #pantallaCampeon {
+      position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; background: rgba(9,14,29,0.93); font-size: 1.8rem; font-weight: 900;
+    }
+    #pantallaCampeon .copa { font-size: 7rem; animation: flotar 1.5s ease-in-out infinite; }
+    #barraRespuestas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+    #barraRespuestas button { padding: 8px; font-size: 0.8rem; text-align: left; }
+    /* CARTONES FIJOS: no cambian de tamaño al salir cartas */
+    main { grid-template-columns: minmax(0, 1fr); }
+    .card, #playerLoteriaArea, #playerCalledStrip, #loteriaCardsStack { min-width: 0; max-width: 100%; }
+    .loteria-cell, .cards-stack.compact .loteria-cell, .cards-stack.mini .loteria-cell { min-height: 0; aspect-ratio: 3 / 4; touch-action: manipulation; }
+    .cards-stack .cell-art { min-height: 0; overflow: hidden; }
+    .cards-stack .loteria-card-head { min-height: 26px; }
+    .cards-stack .cell-art svg { max-width: 90%; max-height: 100%; }
+    .cards-stack.compact .loteria-cell { aspect-ratio: 9 / 10; }
+    .cards-stack.mini .loteria-cell { aspect-ratio: 11 / 10; }
+    .cards-stack .loteria-card-head { white-space: nowrap; }
+    .cards-stack .loteria-card-head .btn-mini { padding: 2px 5px; font-size: 0.6rem; }
+    .qr-caja { text-align: center; margin-top: 10px; }
+    .qr-caja img { width: 170px; height: 170px; background: #fff; padding: 8px; border-radius: 12px; image-rendering: pixelated; }
+    #pantallaPodio {
+      position: fixed; inset: 0; z-index: 70; display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 20px; text-align: center; background: rgba(9,14,29,0.96);
+    }
+    .puesto { width: min(320px, 90vw); padding: 12px; border-radius: 14px; background: var(--card-2); border: 2px solid var(--border); font-size: 1.2rem; font-weight: 900; }
+    .puesto.p1 { border-color: var(--warn); font-size: 1.6rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🎉 Noche de Juegos</div>
+    <div class="row">
+      <button class="btn-mini" onclick="toggleIndividualBoard()">🏆 Tabla</button>
+      <button id="soundToggle" class="btn-mini" onclick="toggleSound()">🔊 ON</button>
+      <button id="voiceToggle" class="btn-mini" onclick="toggleVoice()">🗣️ ON</button>
+      <div class="pill"><span id="connDot" class="dot"></span><span id="connText">...</span></div>
+    </div>
+  </header>
+
+  <div id="pantallaCampeon" onclick="this.style.display='none'">
+    <div class="copa">🏆</div><div id="nombreCampeon"></div><div class="muted">Toca para cerrar</div>
+  </div>
+  <div id="pantallaPodio">
+    <h2 style="margin:0;">🏆 Podio de la noche</h2>
+    <div id="listaPodio" style="display:grid; gap:8px;"></div>
+    <button id="cerrarPodioBtn" class="btn-primary" onclick="verPodio(false)">Cerrar podio</button>
+  </div>
+  <main>
+    <section id="topBarCard" class="card">
+      <div class="tabs" style="margin-bottom:8px;">
+        <button id="tabBoard" class="tab active" onclick="setMode('board')">📺 Transmisión</button>
+        <button id="tabPlayer" class="tab" onclick="setMode('player')">📱 Jugador</button>
+        <button id="tabHostLock" class="tab" onclick="openHostAuth()">🔒 Conductor</button>
+      </div>
+      <div class="row">
+        <label class="muted">Sala:</label>
+        <input id="roomInput" class="code" value="FAM4" maxlength="8" />
+        <button class="btn-primary" onclick="connectRoom()">Entrar</button>
+        <button onclick="copyPlayerLink()">Copiar link</button>
+        <input id="aiEndpointInput" placeholder="Endpoint IA opcional" style="flex:1; min-width:150px;" />
+      </div>
+    </section>
+
+    <section id="individualPanel" class="card" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <strong>🏆 Tabla individual</strong>
+        <button class="btn-mini" onclick="toggleIndividualBoard()">Cerrar</button>
+      </div>
+      <div id="leaderboard" class="lb-list"></div>
+    </section>
+
+    <section id="buzzerBanner" class="buzzer-banner" style="display:none;"></section>
+
+    <!-- TRANSMISIÓN -->
+    <section id="viewBoard" class="card">
+      <div id="teamScoresArea">
+        <div class="scores">
+          <div id="boxA" class="score-box team-a">
+            <div class="team-title" id="labelTeamA">Equipo 1</div>
+            <div class="score-num" id="scoreA">0</div>
+          </div>
+          <div id="boxB" class="score-box team-b">
+            <div class="team-title" id="labelTeamB">Equipo 2</div>
+            <div class="score-num" id="scoreB">0</div>
+          </div>
+        </div>
+        <div class="rondas"><span id="rondasA"></span><strong id="rondaTexto">Ronda 1 de 5</strong><span id="rondasB"></span></div>
+        <div class="meta-bar">
+          <span>Turno: <strong id="activeTeamLabel">Equipo 1</strong></span>
+          <span>Cat.: <strong id="audienceLabel">Familia y amigos</strong></span>
+          <span>Bote: <strong id="potLabel">0 pts</strong></span>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between; margin-top:8px;">
+        <div class="muted" id="boardGameTitle">100 Dijeron</div>
+        <button class="btn-mini" onclick="toggleInstructions()">ℹ️ Reglas</button>
+      </div>
+      <div id="portadaBoard" class="portada"></div>
+      <div id="instructionsBox" class="instr-box" style="display:none;"></div>
+
+      <div id="game100">
+        <div class="question" id="questionText">Cargando pregunta...</div>
+        <div class="answers" id="answersGrid"></div>
+        <div class="strikes" id="strikesBox"></div>
+      </div>
+
+      <div id="gameBomb" style="display:none;" class="box-center">
+        <div id="bombPulse" class="bomb-pulse">💣 BOMBA EN LISTA</div>
+        <div id="bombPrompt" class="question">Tiempo aleatorio (máx. 1:30)</div>
+      </div>
+
+      <div id="gameImpostor" style="display:none;" class="box-center">
+        <div class="question">Impostor vs. Inocentes</div>
+        <div class="muted" id="impostorStatus">Esperando ronda...</div>
+      </div>
+
+      <div id="gameLoteria" style="display:none;" class="box-center">
+        <div class="muted">Modo: <strong id="boardLoteriaMode">Clásico</strong></div>
+        <div class="secret-word" id="loteriaCurrent">Esperando inicio...</div>
+        <div class="muted" id="loteriaHistory">Cartas cantadas: 0 / 53</div>
+      </div>
+
+      <div id="gameWhoAmI" style="display:none;" class="box-center">
+        <div class="muted">🎭 ¿Quién soy?</div>
+        <div id="whoAmIHint" class="secret-word">Esperando pista...</div>
+        <div class="muted" id="whoAmIStatus">Ronda abierta</div>
+      </div>
+
+      <div id="gameBasta" style="display:none;" class="box-center">
+        <div class="muted">🔤 ¡Basta!</div>
+        <div id="bastaLetter" class="mime-timer">A</div>
+        <div id="bastaCategory" class="question">Categoría: Animales</div>
+        <div class="muted" id="bastaStatus">Ronda abierta</div>
+      </div>
+
+      <div id="gameMime" style="display:none;" class="box-center">
+        <div class="muted">🎬 Mímica · Aciertos: <strong id="boardMimeCount">0</strong></div>
+        <div id="mimeTimer" class="mime-timer">90</div>
+        <div class="muted" id="boardMimeActor">Imitador: por asignar</div>
+        <div id="boardMimeGuesses" class="lb-list"></div>
+      </div>
+      <div class="qr-caja">
+        <button class="btn-mini" onclick="alternarQR()">📲 Mostrar / ocultar QR</button>
+        <div id="qrCaja" style="display:none; margin-top:8px;">
+          <img id="qrImagen" alt="Código QR para entrar" />
+          <div class="muted">Escanéalo para entrar a la sala <strong id="qrSala"></strong></div>
+          <input id="qrLink" placeholder="Pega aquí el link de tu página" style="width:100%; margin-top:6px;" onchange="guardarLinkQR()" />
+        </div>
+      </div>
+    </section>
+
+    <!-- JUGADOR -->
+    <section id="viewPlayer" class="card" style="display:none;">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <div class="row">
+          <button class="btn-mini" onclick="togglePlayerMenu()">☰ Menú</button>
+          <strong id="playerSummaryBadge">Sin registrar</strong>
+        </div>
+        <span class="muted" id="playerActiveGameLabel">100 Dijeron</span>
+      </div>
+
+      <div id="portadaPlayer" class="portada"></div>
+      <div id="playerMenuDrawer" class="menu-drawer" style="display:none;">
+        <div class="row" style="margin-bottom:6px;">
+          <input id="playerName" placeholder="Tu nombre" style="flex:1;" />
+          <select id="playerTeam">
+            <option value="">Equipo...</option>
+            <option value="A">Equipo 1</option>
+            <option value="B">Equipo 2</option>
+          </select>
+          <button class="btn-primary" onclick="registerPlayer()">Guardar</button>
+        </div>
+        <div class="row">
+          <button class="btn-mini" onclick="setMode('board')">📺 Transmisión</button>
+          <button class="btn-mini" onclick="toggleIndividualBoard()">🏆 Tabla</button>
+          <button class="btn-mini" onclick="toggleInstructions()">ℹ️ Reglas</button>
+          <button id="playerHostQuickBtn" class="btn-mini" style="display:none;" onclick="setMode('host')">🎛️ Conductor</button>
+        </div>
+      </div>
+
+      <div id="playerTeamGameArea">
+        <button id="buzzBtn" class="team-buzz-btn a" onclick="sendBuzz()">¡RESPONDER!</button>
+      </div>
+
+      <div id="playerBombArea" style="display:none;" class="box-center">
+        <div class="question">💣 Pasa el celular rápido. ¡Sin reloj!</div>
+      </div>
+
+      <div id="playerImpostorArea" style="display:none;" class="box-center">
+        <div id="myRoleBadge" class="secret-word">Esperando ronda...</div>
+        <div id="mySecretWord" class="question">Toca para revelar</div>
+        <button class="btn-primary" onclick="toggleSecretWord()">👁️ Mostrar / Ocultar</button>
+        <div id="votacionImpostor" style="margin-top:10px;"></div>
+      </div>
+
+      <div id="playerLoteriaArea" style="display:none;">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong>Lotería 4×4 · <span id="playerLoteriaMode">Clásico</span></strong>
+            <div class="muted" id="loteriaLockNote">Cambia o añade tablas antes de iniciar.</div>
+          </div>
+          <div class="row">
+            <select id="cardColsSelect" class="btn-mini" onchange="changeCardCols(this.value)" title="Columnas">
+              <option value="auto">2 col</option>
+              <option value="1">1 col</option>
+            </select>
+            <button id="compactBtn" class="btn-mini" onclick="cycleCompactCards()">📐 Normal</button>
+            <button id="addCardBtn" class="btn-primary btn-mini" onclick="addLoteriaCard()">➕ Tabla</button>
+          </div>
+        </div>
+        <div id="playerCalledStrip" class="called-strip"></div>
+        <div id="loteriaCardsStack" class="cards-stack"></div>
+        <div style="margin-top:10px;">
+          <button id="loteriaWinBtn" class="btn-ok" style="width:100%;" disabled onclick="shoutLoteria()">🔒 Completa el modo para cantar ¡LOTERÍA!</button>
+        </div>
+      </div>
+
+      <div id="playerBastaArea" style="display:none;" class="box-center">
+        <div class="mime-timer" id="miBastaTiempo">60</div>
+        <div class="question" id="miBastaLetra"></div>
+        <div id="misBastas" style="display:grid; gap:6px;">
+          <label class="muted"><span></span><input style="width:100%;" oninput="guardarBasta()" /></label>
+          <label class="muted"><span></span><input style="width:100%;" oninput="guardarBasta()" /></label>
+          <label class="muted"><span></span><input style="width:100%;" oninput="guardarBasta()" /></label>
+        </div>
+        <button id="bastaBtn" class="btn-danger" style="width:100%; margin-top:8px; font-size:1.4rem;" onclick="gritarBasta()">✋ ¡BASTA!</button>
+      </div>
+
+      <div id="playerAnswerArea" style="display:none;" class="box-center">
+        <div id="answerPromptLabel" class="question">Escribe tu respuesta</div>
+        <div class="row" style="justify-content:center;">
+          <input id="answerInput" placeholder="Tu respuesta..." style="flex:1; min-width:180px;" />
+          <button id="submitAnswerBtn" class="btn-ok" onclick="submitRoundAnswer()">Enviar</button>
+        </div>
+        <p id="answerFeedback" class="muted" style="margin-top:8px;"></p>
+      </div>
+
+      <div id="playerMimeArea" style="display:none;" class="box-center">
+        <div id="playerMimeWord" class="secret-word">Esperando ronda...</div>
+        <div id="playerMimeHint" class="muted">Solo el imitador ve la palabra.</div>
+      </div>
+    </section>
+
+    <!-- CONDUCTOR -->
+    <section id="viewHost" class="card host-panel" style="display:none;">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <h3 style="margin:0;">🎛️ Conductor</h3>
+        <div class="row">
+          <button onclick="setMode('player')">📱 Jugador</button>
+          <button onclick="lockHost()">🔒 Salir</button>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <select id="gameSelect" onchange="changeGame(this.value)">
+          <option value="100">100 Dijeron</option>
+          <option value="bomb">La Bomba</option>
+          <option value="impostor">El Impostor</option>
+          <option value="loteria">Lotería 4×4</option>
+          <option value="whoami">¿Quién soy?</option>
+          <option value="basta">¡Basta!</option>
+          <option value="mime">Mímica 1:30</option>
+        </select>
+        <button class="btn-warn" id="turnSwitchBtn" onclick="swapTurn()">Turno: Equipo 1</button>
+      </div>
+      <div id="hostTeamSetup" class="row" style="margin-bottom:10px;">
+        <input id="editTeamA" placeholder="Equipo 1" style="width:120px;" />
+        <input id="editTeamB" placeholder="Equipo 2" style="width:120px;" />
+        <button onclick="saveTeamNames()">Nombres</button>
+        <button class="btn-danger" onclick="resetScores()">Reiniciar</button>
+      </div>
+      <div id="host100">
+        <div class="host-preview"><div id="hostQuestionText" style="font-weight:800;"></div></div>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="audienceSelect" onchange="changeAudience(this.value)">
+            <option value="both">Familia y amigos</option>
+            <option value="family">Familia</option>
+            <option value="friends">Amigos</option>
+            <option value="funny">Graciosas</option>
+            <option value="asada">🔥 Carne asada</option>
+            <option value="kids">Niños</option>
+            <option value="trivia">Cultura</option>
+          </select>
+          <button class="btn-primary" onclick="randomQuestion()">🎲 Pregunta</button>
+          <button class="btn-warn" onclick="resetBuzz()">🔓 Turno</button>
+          <button id="botonBote" class="btn-ok" onclick="awardPotToActive()">🏆 Bote</button>
+          <button id="botonRobo" class="btn-warn" onclick="stealPot()">⚡ Robo</button>
+          <button class="btn-danger" onclick="addStrike()">❌ Tache</button>
+          <button onclick="clearStrikes()">Limpiar</button>
+        </div>
+        <div class="host-sheet" id="hostAnswerSheet"></div>
+      </div>
+      <div id="hostBomb" style="display:none;" class="row">
+        <button class="btn-warn" onclick="startRandomBomb()">💣 Iniciar</button>
+        <button class="btn-primary" onclick="randomBombPrompt()">🎲 Tema</button>
+        <button onclick="stopBomb()">⏹️ Parar</button>
+        <label class="pill"><input type="checkbox" id="allowDetonateCheck" onchange="toggleDetonateBtn()" /> Detonar</label>
+        <button id="manualDetonateBtn" class="btn-danger" style="display:none;" onclick="detonateNow()">💥</button>
+        <span id="winnerQuickBomb" class="row"></span>
+      </div>
+      <div id="hostImpostor" style="display:none;" class="row">
+        <button class="btn-primary" onclick="startImpostorRound()">🕵️ Repartir</button>
+        <button class="btn-warn" onclick="revealImpostor()">Revelar</button>
+        <button class="btn-danger" onclick="awardImpostorWin()">🏆 Impostor</button>
+        <button class="btn-ok" onclick="awardInnocentsWin()">✅ Inocentes</button>
+      </div>
+      <div id="hostLoteria" style="display:none;" class="row">
+        <select id="loteriaModeSelect" onchange="changeLoteriaMode(this.value)">
+          <option value="classic">Clásico</option>
+          <option value="pozo">Pozo</option>
+          <option value="esquinas">Esquinas</option>
+          <option value="siete">7 loco</option>
+          <option value="llena">Llena</option>
+        </select>
+        <button class="btn-ok" onclick="startLoteriaGame()">▶️</button>
+        <button class="btn-primary" onclick="drawLoteriaCard()">📣 Carta</button>
+        <input id="autoSecondsInput" type="number" min="2" max="15" value="4" style="width:56px;" />
+        <button id="autoDrawBtn" class="btn-warn" onclick="toggleAutoLoteria()">⏱️ Auto</button>
+        <button class="btn-danger" onclick="resetLoteriaDeck()">🔄</button>
+        <span id="winnerQuickLoteria" class="row"></span>
+      </div>
+      <div id="hostWhoAmI" style="display:none;" class="row">
+        <button class="btn-primary" onclick="randomWhoAmI()">🎲 Ronda</button>
+        <span class="muted" id="hostWhoAnswer"></span>
+        <span id="winnerQuickWho" class="row"></span>
+      </div>
+      <div id="hostBasta" style="display:none;" class="row">
+        <button class="btn-primary" onclick="randomBasta()">🎲 Ronda</button>
+        <span id="winnerQuickBasta" class="row"></span>
+      </div>
+      <div id="hostMime" style="display:none;" class="row">
+        <span class="muted">🎬 Usa el menú 🎤 Presentador de abajo.</span>
+        <span class="secret-word" id="hostMimeWord"></span>
+        <span class="muted" id="hostMimeLeader"></span>
+      </div>
+    </section>
+  </main>
+
+  <div id="barraPresentador" style="display:none;">
+    <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+      <strong>🎤 Presentador</strong>
+      <button class="btn-mini" onclick="minimizarBarra()">▾ / ▴</button>
+    </div>
+    <div id="barraCuerpo">
+      <div id="barraPremios" class="row premios"></div>
+      <div id="barraMimica"></div>
+      <div id="barraAcciones" class="row"></div>
+      <div id="barraRespuestas"></div>
+      <div id="barraBasta"></div>
+      <div id="barraRespuesta" class="row" style="margin-top:6px;">
+        <input id="barraInput" placeholder="¿Qué contestaron?" style="flex:1; min-width:140px;" onkeydown="if(event.key==='Enter') revisarRespuesta()" />
+        <button class="btn-primary" onclick="revisarRespuesta()">Revisar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+    const HOST_PIN = "1234";
+    const firebaseConfig = {
+      apiKey: "AIzaSyDkX-75qjxD31Ittdua66_UbHY6GZeVvOQ",
+      authDomain: "noche-de-juegos-3c53d.firebaseapp.com",
+      databaseURL: "https://noche-de-juegos-3c53d-default-rtdb.firebaseio.com",
+      projectId: "noche-de-juegos-3c53d",
+      storageBucket: "noche-de-juegos-3c53d.firebasestorage.app",
+      messagingSenderId: "1032458138314",
+      appId: "1:1032458138314:web:6a72a62b13bb4e5bbaba33",
+      measurementId: "G-JM4KF5GYFH"
+    };
+
+    const INSTRUCTIONS = {
+      "100": "Equipos: acumula el bote por turnos. El primero en oprimir su botón gana el turno. Gana la partida el equipo que gane 3 de 5 rondas.",
+      bomb: "Individual: tiempo aleatorio de hasta 1:30 sin reloj visible.",
+      impostor: "Bandos dinámicos: el Impostor compite contra los Inocentes de esa ronda.",
+      loteria: "Individual: toca cualquier carta ya cantada para ponerle frijol. Solo el conductor canta.",
+      whoami: "Respuesta escrita: el primero en mandar la respuesta correcta gana la ronda.",
+      basta: "60 segundos y 3 categorías. 10 pts por palabra única y 5 si se repite. El primero en llenar las 3 puede gritar ¡Basta!",
+      mime: "Mímica 1:30: solo el imitador ve la palabra. +5 pts a quien adivina. Al final, quien actuó bien más palabras gana +15."
+    };
+
+    const QUESTIONS = [
+      { audience: "family", q: "¿Qué nunca falta en una comida de domingo familiar?", answers: [{ text: "Tortillas / pan", pts: 40 }, { text: "Salsa", pts: 26 }, { text: "Refresco", pts: 20 }, { text: "Postre", pts: 14 }] },
+      { audience: "family", q: "¿Qué frase dice siempre una mamá o abuela?", answers: [{ text: "¿Ya comiste?", pts: 45 }, { text: "Abrígate", pts: 25 }, { text: "Pásame el celular", pts: 18 }, { text: "No te duermas tarde", pts: 12 }] },
+      { audience: "friends", q: "¿Cuál es la excusa clásica para llegar tarde?", answers: [{ text: "El tráfico", pts: 48 }, { text: "Me quedé dormido", pts: 24 }, { text: "No encontraba qué ponerme", pts: 16 }, { text: "Se me hizo tarde", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces cuando saludas a alguien de lejos y no te devuelve el saludo?", answers: [{ text: "Fingir que te rascas", pts: 44 }, { text: "Ver el celular", pts: 28 }, { text: "Saludar a alguien detrás", pts: 16 }, { text: "Cambiar de rumbo", pts: 12 }] },
+      { audience: "kids", q: "¿Cuál es el mejor dulce para pedir en una fiesta?", answers: [{ text: "Chocolate", pts: 42 }, { text: "Gomitas", pts: 28 }, { text: "Paleta", pts: 18 }, { text: "Chicle", pts: 12 }] },
+      { audience: "trivia", q: "¿Qué planeta es famoso por sus anillos?", answers: [{ text: "Saturno", pts: 65 }, { text: "Júpiter", pts: 15 }, { text: "Urano", pts: 12 }, { text: "Neptuno", pts: 8 }] },
+      { audience: "family", q: "¿Qué se pierde siempre en una casa?", answers: [{ text: "El control de la tele", pts: 40 }, { text: "Las llaves", pts: 28 }, { text: "Un calcetín", pts: 20 }, { text: "El cargador", pts: 12 }] },
+      { audience: "family", q: "¿Qué hace una mamá cuando hay visitas?", answers: [{ text: "Limpiar rápido", pts: 45 }, { text: "Ofrecer comida", pts: 25 }, { text: "Sacar los platos bonitos", pts: 18 }, { text: "Regañar en voz baja", pts: 12 }] },
+      { audience: "family", q: "¿Qué es lo primero que haces al despertar?", answers: [{ text: "Ver el celular", pts: 38 }, { text: "Ir al baño", pts: 30 }, { text: "Estirarte", pts: 20 }, { text: "Tomar café", pts: 12 }] },
+      { audience: "family", q: "¿Qué se guarda en el bote de la nieve?", answers: [{ text: "Frijoles", pts: 40 }, { text: "Salsa", pts: 28 }, { text: "Caldo", pts: 20 }, { text: "Carne", pts: 12 }] },
+      { audience: "family", q: "¿Qué hace un papá en un viaje en carretera?", answers: [{ text: "Poner su música", pts: 45 }, { text: "Decir que ya casi llegan", pts: 25 }, { text: "Buscar gasolina", pts: 18 }, { text: "Quejarse de las casetas", pts: 12 }] },
+      { audience: "family", q: "¿Qué no puede faltar en una carne asada?", answers: [{ text: "Carne", pts: 38 }, { text: "Salsa", pts: 30 }, { text: "Tortillas", pts: 20 }, { text: "Bebidas", pts: 12 }] },
+      { audience: "family", q: "¿Por qué se pelean los hermanos?", answers: [{ text: "El control", pts: 40 }, { text: "La comida", pts: 28 }, { text: "La ropa", pts: 20 }, { text: "El baño", pts: 12 }] },
+      { audience: "family", q: "¿Qué hay siempre en el cajón de los triques?", answers: [{ text: "Pilas", pts: 45 }, { text: "Cables", pts: 25 }, { text: "Llaves viejas", pts: 18 }, { text: "Ligas", pts: 12 }] },
+      { audience: "family", q: "¿Qué te dicen antes de salir de casa?", answers: [{ text: "Llévate suéter", pts: 38 }, { text: "Con cuidado", pts: 30 }, { text: "Avisas cuando llegues", pts: 20 }, { text: "No llegues tarde", pts: 12 }] },
+      { audience: "family", q: "¿Qué se hace en Navidad en familia?", answers: [{ text: "Cenar", pts: 40 }, { text: "Abrir regalos", pts: 28 }, { text: "Romper piñata", pts: 20 }, { text: "Tomar fotos", pts: 12 }] },
+      { audience: "friends", q: "¿Qué hacen los amigos cuando se juntan?", answers: [{ text: "Comer", pts: 45 }, { text: "Platicar chismes", pts: 25 }, { text: "Jugar", pts: 18 }, { text: "Tomar fotos", pts: 12 }] },
+      { audience: "friends", q: "¿Qué nunca devuelve un amigo?", answers: [{ text: "Dinero", pts: 38 }, { text: "Ropa", pts: 30 }, { text: "Cargador", pts: 20 }, { text: "Tupper", pts: 12 }] },
+      { audience: "friends", q: "¿Qué se dice cuando no quieres salir?", answers: [{ text: "Estoy cansado", pts: 40 }, { text: "No traigo dinero", pts: 28 }, { text: "Tengo trabajo", pts: 20 }, { text: "No me dan permiso", pts: 12 }] },
+      { audience: "friends", q: "¿Qué se pide para compartir?", answers: [{ text: "Pizza", pts: 45 }, { text: "Alitas", pts: 25 }, { text: "Nachos", pts: 18 }, { text: "Papas", pts: 12 }] },
+      { audience: "friends", q: "¿Qué hace el amigo que se duerme primero?", answers: [{ text: "Roncar", pts: 38 }, { text: "Salir en fotos", pts: 30 }, { text: "Amanecer pintado", pts: 20 }, { text: "Babear", pts: 12 }] },
+      { audience: "friends", q: "¿A dónde van los amigos un sábado?", answers: [{ text: "Fiesta", pts: 40 }, { text: "Cine", pts: 28 }, { text: "Plaza", pts: 20 }, { text: "Tacos", pts: 12 }] },
+      { audience: "friends", q: "¿Qué pasa en el grupo del chat?", answers: [{ text: "Memes", pts: 45 }, { text: "Planes que no se hacen", pts: 25 }, { text: "Stickers", pts: 18 }, { text: "Audios largos", pts: 12 }] },
+      { audience: "friends", q: "¿Qué canta la gente en el karaoke?", answers: [{ text: "Rancheras", pts: 38 }, { text: "Baladas", pts: 30 }, { text: "Banda", pts: 20 }, { text: "Pop de los 2000", pts: 12 }] },
+      { audience: "friends", q: "¿Qué hace un amigo cuando te caes?", answers: [{ text: "Reírse", pts: 40 }, { text: "Grabar", pts: 28 }, { text: "Ayudarte", pts: 20 }, { text: "Preguntar si estás bien", pts: 12 }] },
+      { audience: "friends", q: "¿De qué se platica hasta tarde?", answers: [{ text: "Exparejas", pts: 45 }, { text: "Recuerdos", pts: 25 }, { text: "El trabajo", pts: 18 }, { text: "Cosas de miedo", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces si se te sale un ruido en silencio?", answers: [{ text: "Fingir que nada", pts: 38 }, { text: "Culpar a otro", pts: 30 }, { text: "Toser", pts: 20 }, { text: "Reírte", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces cuando no entendiste por tercera vez?", answers: [{ text: "Decir que sí", pts: 40 }, { text: "Reírte", pts: 28 }, { text: "Cambiar de tema", pts: 20 }, { text: "Acercar la oreja", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces si ves una cucaracha voladora?", answers: [{ text: "Gritar", pts: 45 }, { text: "Correr", pts: 25 }, { text: "Lanzar la chancla", pts: 18 }, { text: "Llamar a alguien", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces cuando te cantan las mañanitas?", answers: [{ text: "Sonreír incómodo", pts: 38 }, { text: "Aplaudir", pts: 30 }, { text: "Ver el pastel", pts: 20 }, { text: "Cantar también", pts: 12 }] },
+      { audience: "funny", q: "¿Dónde aparece el celular que buscabas?", answers: [{ text: "En tu mano", pts: 40 }, { text: "En la bolsa", pts: 28 }, { text: "Bajo la almohada", pts: 20 }, { text: "En el refrigerador", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces si mandas un mensaje a quien no era?", answers: [{ text: "Borrarlo", pts: 45 }, { text: "Apagar el celular", pts: 25 }, { text: "Decir que era broma", pts: 18 }, { text: "Fingir demencia", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces si se va la luz?", answers: [{ text: "Prender la lámpara", pts: 38 }, { text: "Asomarte con los vecinos", pts: 30 }, { text: "Buscar velas", pts: 20 }, { text: "Quejarte", pts: 12 }] },
+      { audience: "funny", q: "¿Qué pasa cuando estrenas zapatos?", answers: [{ text: "Te lastiman", pts: 40 }, { text: "Te los pisan", pts: 28 }, { text: "Llueve", pts: 20 }, { text: "Los presumes", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces al tropezarte en la calle?", answers: [{ text: "Ver quién vio", pts: 45 }, { text: "Seguir corriendo", pts: 25 }, { text: "Culpar al piso", pts: 18 }, { text: "Reírte", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces cuando llega la cuenta?", answers: [{ text: "Ir al baño", pts: 38 }, { text: "Ver el celular", pts: 30 }, { text: "Sacar la calculadora", pts: 20 }, { text: "Decir que invitas luego", pts: 12 }] },
+      { audience: "kids", q: "¿Qué animal te gustaría tener de mascota?", answers: [{ text: "Perro", pts: 40 }, { text: "Gato", pts: 28 }, { text: "Conejo", pts: 20 }, { text: "Pez", pts: 12 }] },
+      { audience: "kids", q: "¿Qué no le gusta comer a un niño?", answers: [{ text: "Verduras", pts: 45 }, { text: "Hígado", pts: 25 }, { text: "Sopa", pts: 18 }, { text: "Cebolla", pts: 12 }] },
+      { audience: "kids", q: "¿Qué hay en una fiesta infantil?", answers: [{ text: "Piñata", pts: 38 }, { text: "Pastel", pts: 30 }, { text: "Dulces", pts: 20 }, { text: "Globos", pts: 12 }] },
+      { audience: "kids", q: "¿Qué se juega en el recreo?", answers: [{ text: "Las traes", pts: 40 }, { text: "Futbol", pts: 28 }, { text: "Escondidas", pts: 20 }, { text: "Congelados", pts: 12 }] },
+      { audience: "kids", q: "¿Qué animal hay en el zoológico?", answers: [{ text: "León", pts: 45 }, { text: "Jirafa", pts: 25 }, { text: "Elefante", pts: 18 }, { text: "Chango", pts: 12 }] },
+      { audience: "kids", q: "¿Qué llevas en la mochila?", answers: [{ text: "Cuadernos", pts: 38 }, { text: "Lápices", pts: 30 }, { text: "Lonche", pts: 20 }, { text: "Colores", pts: 12 }] },
+      { audience: "kids", q: "¿De qué sabor pides la nieve?", answers: [{ text: "Chocolate", pts: 40 }, { text: "Vainilla", pts: 28 }, { text: "Fresa", pts: 20 }, { text: "Limón", pts: 12 }] },
+      { audience: "kids", q: "¿Qué haces para no irte a dormir?", answers: [{ text: "Pedir agua", pts: 45 }, { text: "Ir al baño", pts: 25 }, { text: "Ver la tele", pts: 18 }, { text: "Hacer preguntas", pts: 12 }] },
+      { audience: "kids", q: "¿Qué regalo pide un niño?", answers: [{ text: "Juguetes", pts: 38 }, { text: "Videojuego", pts: 30 }, { text: "Bicicleta", pts: 20 }, { text: "Muñeca", pts: 12 }] },
+      { audience: "kids", q: "¿Qué animal hace mucho ruido?", answers: [{ text: "Perro", pts: 40 }, { text: "Gallo", pts: 28 }, { text: "Gato", pts: 20 }, { text: "Vaca", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un país de Sudamérica", answers: [{ text: "Brasil", pts: 45 }, { text: "Argentina", pts: 25 }, { text: "Colombia", pts: 18 }, { text: "Perú", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un platillo mexicano", answers: [{ text: "Tacos", pts: 38 }, { text: "Mole", pts: 30 }, { text: "Pozole", pts: 20 }, { text: "Tamales", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un planeta", answers: [{ text: "Marte", pts: 40 }, { text: "Júpiter", pts: 28 }, { text: "Venus", pts: 20 }, { text: "Saturno", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un océano", answers: [{ text: "Pacífico", pts: 45 }, { text: "Atlántico", pts: 25 }, { text: "Índico", pts: 18 }, { text: "Ártico", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un instrumento musical", answers: [{ text: "Guitarra", pts: 38 }, { text: "Piano", pts: 30 }, { text: "Batería", pts: 20 }, { text: "Flauta", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un deporte con pelota", answers: [{ text: "Futbol", pts: 40 }, { text: "Basquetbol", pts: 28 }, { text: "Beisbol", pts: 20 }, { text: "Voleibol", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un estado del norte de México", answers: [{ text: "Nuevo León", pts: 45 }, { text: "Chihuahua", pts: 25 }, { text: "Sonora", pts: 18 }, { text: "Coahuila", pts: 12 }] },
+      { audience: "trivia", q: "Nombra un animal del mar", answers: [{ text: "Tiburón", pts: 38 }, { text: "Ballena", pts: 30 }, { text: "Delfín", pts: 20 }, { text: "Pulpo", pts: 12 }] },
+      { audience: "trivia", q: "Nombra una fruta con mucha vitamina C", answers: [{ text: "Naranja", pts: 40 }, { text: "Limón", pts: 28 }, { text: "Guayaba", pts: 20 }, { text: "Kiwi", pts: 12 }] },
+      { audience: "trivia", q: "Nombra una pirámide o zona arqueológica de México", answers: [{ text: "Chichén Itzá", pts: 45 }, { text: "Teotihuacán", pts: 25 }, { text: "Palenque", pts: 18 }, { text: "Tulum", pts: 12 }] },
+      { audience: "asada", q: "¿Qué nunca falta en una carne asada?", answers: [{ text: "Carbón", pts: 40 }, { text: "Salsa", pts: 28 }, { text: "Tortillas", pts: 20 }, { text: "Cebollitas", pts: 12 }] },
+      { audience: "asada", q: "¿Qué hace el que está en el asador?", answers: [{ text: "Presumir su sazón", pts: 45 }, { text: "Tomarse algo fría", pts: 25 }, { text: "Echarse aire", pts: 18 }, { text: "Probar la carne", pts: 12 }] },
+      { audience: "asada", q: "¿Qué se les olvida comprar siempre?", answers: [{ text: "Hielo", pts: 38 }, { text: "Carbón", pts: 30 }, { text: "Limones", pts: 20 }, { text: "Servilletas", pts: 12 }] },
+      { audience: "asada", q: "¿Qué dice la gente mientras espera la carne?", answers: [{ text: "¿Ya mero?", pts: 40 }, { text: "Huele rico", pts: 28 }, { text: "Tengo hambre", pts: 20 }, { text: "Échale más carbón", pts: 12 }] },
+      { audience: "asada", q: "¿Qué se come antes de que salga la carne?", answers: [{ text: "Guacamole", pts: 45 }, { text: "Totopos", pts: 25 }, { text: "Queso fundido", pts: 18 }, { text: "Salchichas", pts: 12 }] },
+      { audience: "asada", q: "¿Qué hace el invitado que no cooperó?", answers: [{ text: "Comer más", pts: 38 }, { text: "Irse temprano", pts: 30 }, { text: "Pedir para llevar", pts: 20 }, { text: "Criticar la carne", pts: 12 }] },
+      { audience: "asada", q: "¿Qué se pone en el asador además de carne?", answers: [{ text: "Chorizo", pts: 40 }, { text: "Cebollitas", pts: 28 }, { text: "Chiles", pts: 20 }, { text: "Queso", pts: 12 }] },
+      { audience: "asada", q: "¿Qué música suena en la carne asada?", answers: [{ text: "Banda", pts: 45 }, { text: "Norteñas", pts: 25 }, { text: "Cumbias", pts: 18 }, { text: "Corridos", pts: 12 }] },
+      { audience: "asada", q: "¿Qué pasa siempre al prender el carbón?", answers: [{ text: "No prende", pts: 38 }, { text: "Sale mucho humo", pts: 30 }, { text: "Todos opinan", pts: 20 }, { text: "Alguien se quema", pts: 12 }] },
+      { audience: "asada", q: "¿Quién nunca falta en la carne asada?", answers: [{ text: "El tío chistoso", pts: 40 }, { text: "El que no coopera", pts: 28 }, { text: "El parrillero", pts: 20 }, { text: "El perro pidiendo", pts: 12 }] },
+      { audience: "asada", q: "¿Con qué le soplan al carbón?", answers: [{ text: "Un cartón", pts: 45 }, { text: "Un plato", pts: 25 }, { text: "Una tapa", pts: 18 }, { text: "Una secadora", pts: 12 }] },
+      { audience: "asada", q: "¿Qué salsa se pide en la carne asada?", answers: [{ text: "Verde", pts: 38 }, { text: "Roja", pts: 30 }, { text: "Molcajeteada", pts: 20 }, { text: "Pico de gallo", pts: 12 }] },
+      { audience: "asada", q: "¿Qué se llevan al final de la carne asada?", answers: [{ text: "Tupper con carne", pts: 40 }, { text: "Las sillas", pts: 28 }, { text: "Salsa", pts: 20 }, { text: "El hielo que sobró", pts: 12 }] },
+      { audience: "asada", q: "¿Qué hacen los niños mientras se asa la carne?", answers: [{ text: "Correr", pts: 45 }, { text: "Jugar pelota", pts: 25 }, { text: "Pedir salchicha", pts: 18 }, { text: "Pelearse", pts: 12 }] },
+      { audience: "funny", q: "¿Qué hace un tío en las fiestas?", answers: [{ text: "Bailar", pts: 38 }, { text: "Contar chistes malos", pts: 30 }, { text: "Dormirse", pts: 20 }, { text: "Preguntar por tu pareja", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces si te cachan cantando solo?", answers: [{ text: "Callarte", pts: 40 }, { text: "Hacer como que toses", pts: 28 }, { text: "Cantar más fuerte", pts: 20 }, { text: "Reírte", pts: 12 }] },
+      { audience: "funny", q: "¿Qué excusa pones para no lavar los trastes?", answers: [{ text: "Ahorita voy", pts: 45 }, { text: "Yo cociné", pts: 25 }, { text: "Me duele la mano", pts: 18 }, { text: "Me toca mañana", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces cuando abres el refri sin hambre?", answers: [{ text: "Cerrarlo", pts: 38 }, { text: "Volver a abrirlo", pts: 30 }, { text: "Ver qué hay", pts: 20 }, { text: "Comer queso", pts: 12 }] },
+      { audience: "funny", q: "¿Qué dice alguien que no sabe bailar?", answers: [{ text: "Me duele el pie", pts: 40 }, { text: "Nomás veo", pts: 28 }, { text: "Con dos refrescos más", pts: 20 }, { text: "Estoy cuidando las bolsas", pts: 12 }] },
+      { audience: "funny", q: "¿Qué hace un perro cuando hay comida?", answers: [{ text: "Poner ojitos", pts: 45 }, { text: "Babear", pts: 25 }, { text: "Sentarse junto", pts: 18 }, { text: "Robarse un pedazo", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces si tu tía te pellizca el cachete?", answers: [{ text: "Sonreír", pts: 38 }, { text: "Huir", pts: 30 }, { text: "Aguantarte", pts: 20 }, { text: "Sobarte", pts: 12 }] },
+      { audience: "funny", q: "¿Qué pasa en toda foto familiar?", answers: [{ text: "Alguien cierra los ojos", pts: 40 }, { text: "Un niño llora", pts: 28 }, { text: "Falta uno", pts: 20 }, { text: "Sale un dedo", pts: 12 }] },
+      { audience: "funny", q: "¿Qué haces para que no te toque partir el pastel?", answers: [{ text: "Esconderte", pts: 45 }, { text: "Ir al baño", pts: 25 }, { text: "Ver el celular", pts: 18 }, { text: "Decir que no sabes", pts: 12 }] },
+      { audience: "funny", q: "¿Qué se presta y nunca regresa?", answers: [{ text: "Tupper", pts: 38 }, { text: "Plumas", pts: 30 }, { text: "Dinero", pts: 20 }, { text: "Encendedor", pts: 12 }] },
+      { audience: "family", q: "¿Qué hace la abuela cuando llegas?", answers: [{ text: "Darte de comer", pts: 40 }, { text: "Abrazarte", pts: 28 }, { text: "Decir que estás flaco", pts: 20 }, { text: "Darte dinero", pts: 12 }] },
+      { audience: "family", q: "¿Qué se hace un domingo en familia?", answers: [{ text: "Comer juntos", pts: 45 }, { text: "Ver tele", pts: 25 }, { text: "Salir al parque", pts: 18 }, { text: "Limpiar", pts: 12 }] },
+      { audience: "family", q: "¿Qué no le puedes tocar a tu mamá?", answers: [{ text: "Sus tuppers", pts: 38 }, { text: "Su celular", pts: 30 }, { text: "Sus plantas", pts: 20 }, { text: "Su vajilla", pts: 12 }] },
+      { audience: "family", q: "¿Qué se cena en Nochebuena?", answers: [{ text: "Tamales", pts: 40 }, { text: "Pavo", pts: 28 }, { text: "Pierna", pts: 20 }, { text: "Buñuelos", pts: 12 }] },
+      { audience: "family", q: "¿Qué frase dice un papá?", answers: [{ text: "Pregúntale a tu mamá", pts: 45 }, { text: "No soy banco", pts: 25 }, { text: "Apaga la luz", pts: 18 }, { text: "En mis tiempos", pts: 12 }] },
+      { audience: "kids", q: "¿Qué hay en una piñata?", answers: [{ text: "Cacahuates", pts: 38 }, { text: "Mazapanes", pts: 30 }, { text: "Paletas", pts: 20 }, { text: "Tejocotes", pts: 12 }] },
+      { audience: "kids", q: "¿Qué animal vive en una granja?", answers: [{ text: "Vaca", pts: 40 }, { text: "Gallina", pts: 28 }, { text: "Cerdo", pts: 20 }, { text: "Caballo", pts: 12 }] },
+      { audience: "kids", q: "¿Qué superpoder quiere un niño?", answers: [{ text: "Volar", pts: 45 }, { text: "Ser invisible", pts: 25 }, { text: "Súper fuerza", pts: 18 }, { text: "Súper velocidad", pts: 12 }] },
+      { audience: "kids", q: "¿Qué hace un niño en la alberca?", answers: [{ text: "Echar clavados", pts: 38 }, { text: "Salpicar", pts: 30 }, { text: "Flotar", pts: 20 }, { text: "Jugar pelota", pts: 12 }] },
+      { audience: "kids", q: "¿Qué te ponen antes de ir a la escuela?", answers: [{ text: "Uniforme", pts: 40 }, { text: "Gel", pts: 28 }, { text: "Suéter", pts: 20 }, { text: "Perfume", pts: 12 }] },
+      { audience: "friends", q: "¿Qué hace un amigo con tu celular?", answers: [{ text: "Tomarse fotos", pts: 45 }, { text: "Ver tus mensajes", pts: 25 }, { text: "Escribir bromas", pts: 18 }, { text: "Esconderlo", pts: 12 }] },
+      { audience: "friends", q: "¿Qué plan siempre se cancela?", answers: [{ text: "Ir a la playa", pts: 38 }, { text: "Hacer ejercicio", pts: 30 }, { text: "La reunión", pts: 20 }, { text: "El viaje", pts: 12 }] },
+      { audience: "friends", q: "¿Qué se pide prestado entre amigos?", answers: [{ text: "Dinero", pts: 40 }, { text: "Ropa", pts: 28 }, { text: "Carro", pts: 20 }, { text: "Cargador", pts: 12 }] },
+      { audience: "friends", q: "¿Qué apodo nunca falta en la bolita?", answers: [{ text: "El Gordo", pts: 45 }, { text: "El Güero", pts: 25 }, { text: "El Flaco", pts: 18 }, { text: "El Chino", pts: 12 }] }
+    ];
+
+    const BOMB_PROMPTS = ["Cosas que huelen bien", "Marcas de refresco", "Películas animadas", "Cosas en una mochila", "Frutas", "Animales de granja", "Países", "Cosas de la cocina", "Nombres de niña", "Nombres de niño", "Cantantes", "Equipos de futbol", "Marcas de carros", "Cosas rojas", "Comidas mexicanas", "Dulces", "Partes del cuerpo", "Cosas de la playa", "Profesiones", "Ciudades de México", "Verduras", "Cosas de Navidad", "Superhéroes", "Cosas que vuelan", "Juguetes", "Deportes", "Sabores de nieve", "Cosas del baño", "Caricaturas", "Marcas de ropa", "Cosas de la carne asada", "Salsas y chiles", "Cosas que dice una mamá", "Excusas para llegar tarde", "Cosas que se rompen", "Animales que dan miedo", "Cosas pegajosas", "Botanas", "Cosas de una fiesta", "Canciones para cantar a gritos", "Cosas redondas", "Cosas amarillas", "Postres", "Cosas del mercado", "Cosas que se prenden", "Apodos", "Cosas que se pierden", "Películas de risa", "Cosas de la escuela", "Animales del mar", "Cosas que se inflan", "Tipos de tacos", "Cosas en la sala", "Cosas que hacen ruido", "Cosas frías"];
+    const IMPOSTOR_WORDS = ["Pizza", "Playa", "Hospital", "Cine", "Aeropuerto", "Supermercado", "Navidad", "Escuela", "Boda", "Zoológico", "Gimnasio", "Taquería", "Panteón", "Feria", "Iglesia", "Mercado", "Estadio", "Alberca", "Circo", "Banco", "Biblioteca", "Rancho", "Peluquería", "Dentista", "Cumpleaños", "Posada", "Camping", "Gasolinera", "Museo", "Carnicería", "Tortillería", "Autobús", "Barco", "Granja", "Desierto", "Volcán", "Discoteca", "Carne asada", "Taco", "Guacamole", "Piñata", "Pastel", "Sombrero", "Elefante", "Refrigerador", "Bicicleta", "Perro", "Fútbol", "Karaoke", "Dentadura", "Abuela", "Payaso", "Tamales", "Sandía", "Chancla", "Parrilla", "Mariachi"];
+    const WHO_AM_I = [
+      { hint: "Soy redondo, llevo queso y viajo en caja.", answer: "pizza" },
+      { hint: "Vivo en el mar, tengo 8 brazos y lanzo tinta.", answer: "pulpo" },
+      { hint: "Tengo agujas pero no coso ni pincho.", answer: "reloj" },
+      { hint: "Soy amarillo, me pelan y a los changos les encanto.", answer: "plátano" },
+      { hint: "Tengo teclas blancas y negras y hago música.", answer: "piano" },
+      { hint: "Soy blanco, frío y con forma de muñeco en invierno.", answer: "nieve" },
+      { hint: "Tengo dos ruedas y pedales.", answer: "bicicleta" },
+      { hint: "Guardo tu comida bien fría.", answer: "refrigerador" },
+      { hint: "Tengo trompa larga y orejas enormes.", answer: "elefante" },
+      { hint: "Salgo de noche, soy blanca y cambio de forma.", answer: "luna" },
+      { hint: "Me abres cuando llueve.", answer: "paraguas" },
+      { hint: "Soy verde por fuera, rojo por dentro y tengo semillas.", answer: "sandía" },
+      { hint: "Tengo hojas pero no soy árbol, y me lees.", answer: "libro" },
+      { hint: "Ladro y cuido la casa.", answer: "perro" },
+      { hint: "Te digo la hora en la muñeca.", answer: "reloj" },
+      { hint: "Soy largo, me arrastro y no tengo patas.", answer: "serpiente" },
+      { hint: "Vuelo de noche y duermo de cabeza.", answer: "murciélago" },
+      { hint: "Sirvo para peinarte y tengo dientes.", answer: "peine" },
+      { hint: "Soy de maíz y envuelvo tu taco.", answer: "tortilla" },
+      { hint: "Tengo cuatro patas y en mí te sientas.", answer: "silla" },
+      { hint: "Soy rey de la selva y tengo melena.", answer: "león" },
+      { hint: "Me inflas y adorno las fiestas.", answer: "globo" },
+      { hint: "Te reflejo cuando me miras.", answer: "espejo" },
+      { hint: "Salto en el agua y digo croac.", answer: "rana" },
+      { hint: "Me rompen a palos en las posadas.", answer: "piñata" },
+      { hint: "Tengo cuello muy largo y manchas.", answer: "jirafa" },
+      { hint: "Me usas para escribir y puedes borrarme.", answer: "lápiz" },
+      { hint: "Caliento el día y no me puedes mirar.", answer: "sol" },
+      { hint: "Camino lento y llevo mi casa encima.", answer: "tortuga" },
+      { hint: "Abro puertas y me pierdo seguido.", answer: "llave" },
+      { hint: "Me ponen al fuego y huelo delicioso, soy negro y hago brasas.", answer: "carbón" },
+      { hint: "Soy verde, me aplastan y me comen con totopos.", answer: "aguacate" },
+      { hint: "Soy redonda, verde y lloras cuando te paso por un taco con chile.", answer: "salsa" },
+      { hint: "Voy en la bebida, soy frío y me derrito.", answer: "hielo" },
+      { hint: "Soy ácido, verde y me exprimen en los tacos.", answer: "limón" },
+      { hint: "Zumbo en tu oído cuando quieres dormir.", answer: "mosquito" },
+      { hint: "Tengo rayas blancas y negras.", answer: "cebra" },
+      { hint: "Vivo en el hielo, camino chistoso y soy ave.", answer: "pingüino" },
+      { hint: "Me soplas en tu cumpleaños.", answer: "vela" },
+      { hint: "Tengo pantalla y siempre me buscas.", answer: "celular" },
+      { hint: "Soy amarillo y con mantequilla en el cine me comen.", answer: "palomitas" },
+      { hint: "Tengo ocho patas y tejo mi casa.", answer: "araña" },
+      { hint: "Soy gris, grande y vivo en el río abriendo la bocota.", answer: "hipopótamo" },
+      { hint: "Me usas en los pies antes de los zapatos y uno siempre se pierde.", answer: "calcetín" },
+      { hint: "Doy leche y digo mu.", answer: "vaca" },
+      { hint: "Soy naranja y le gusto a los conejos.", answer: "zanahoria" },
+      { hint: "Vuelo alto con hilo en días de viento.", answer: "papalote" },
+      { hint: "Salgo después de la lluvia con muchos colores.", answer: "arcoíris" },
+      { hint: "Me barren contigo y tengo palo largo.", answer: "escoba" },
+      { hint: "Soy dulce, me derrito y vengo en cono.", answer: "nieve" }
+    ];
+    const BASTA_CATS = ["Animales", "Comida", "Países", "Marcas", "Películas", "Colores", "Frutas", "Nombres", "Ciudades", "Cosas de la casa", "Cosas de carne asada", "Profesiones", "Deportes", "Cantantes", "Cosas de la escuela", "Partes del cuerpo", "Verduras", "Apodos", "Dulces", "Cosas que dan risa"];
+    const BASTA_LETTERS = "ABCDEFGHIJKLMNPRSTUV";
+    const MIME_PROMPTS = [
+      "Cepillarte los dientes", "Manejar un auto sin frenos", "Hacer tortillas a mano",
+      "Nadar contra la corriente", "Patinar sobre hielo", "Tocar la guitarra eléctrica",
+      "Comer un taco súper picante", "Intentar dormir con un mosquito",
+      "Bañar a un perro", "Inflar un globo", "Pescar un pez enorme", "Andar en bicicleta", "Tomarte una selfie",
+      "Partir una piñata", "Cambiar un pañal", "Caminar como robot", "Cortarte el cabello", "Planchar una camisa",
+      "Matar una cucaracha", "Bailar quebradita", "Subirte a un camión lleno", "Comer una paleta derritiéndose", "Prender el asador", "Voltear la carne caliente", "Exprimir limones", "Comer chile y enchilarte", "Espantar moscas", "Cargar una bolsa de hielo", "Bailar con una escoba", "Ser una gallina", "Caminar como pingüino", "Abrir un regalo que no te gustó", "Tu mamá buscando la chancla", "Un tío bailando", "Quedarte dormido en el camión", "Pisar un juguete descalzo", "Lavar un carro", "Ser un chango", "Ordeñar una vaca", "Perseguir una gallina", "Hacer ejercicio por primera vez", "Saltar la cuerda", "Cargar un bebé que llora", "Pelar una cebolla", "Romper la piñata con los ojos vendados", "Tomar café muy caliente", "Ser una estatua que se mueve"];
+
+    const LOTERIA_DECK = [
+      "El Gallo", "El Diablo", "La Dama", "El Catrín", "El Paraguas", "La Sirena",
+      "La Escalera", "La Botella", "El Barril", "El Árbol", "El Melón", "El Valiente",
+      "El Sombrero", "La Muerte", "La Pera", "La Bandera", "El Bandolón", "El Violoncello",
+      "La Garza", "El Pájaro", "La Mano", "La Bota", "La Luna", "El Cotorro",
+      "El Borracho", "El Negrito", "El Corazón", "La Sandía", "El Tambor", "El Camarón",
+      "Las Jaras", "El Músico", "La Araña", "El Soldado", "La Estrella", "El Cazo",
+      "El Mundo", "El Apache", "El Nopal", "El Alacrán", "La Rosa", "La Calavera",
+      "La Campana", "El Cantarito", "El Venado", "El Sol", "La Corona", "La Chalupa",
+      "El Pescado", "El Águila", "El Pino", "La Rana", "La Maceta"
+    ];
+
+    const SHORT_NAMES = {
+      "las jaras": "JARAS", "el paraguas": "PARAGUAS", "el valiente": "VALIENTE",
+      "el violoncello": "CELLO", "el bandolón": "BANDOLÓN", "el cantarito": "CANTARITO",
+      "el borracho": "BORRACHO", "el camarón": "CAMARÓN", "el sombrero": "SOMBRERO"
+    };
+
+    const TONES = ["tone-sky", "tone-red", "tone-yellow", "tone-green", "tone-pink", "tone-purple", "tone-orange", "tone-teal"];
+    const DECK_NUM_MAP = new Map(LOTERIA_DECK.map((c, i) => [normCard(c), i + 1]));
+
+    function normCard(label) {
+      return String(label || "")
+        .replace(/[^\p{L}\p{N}\s]/gu, "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().trim();
+    }
+
+    function shortCardName(label) {
+      const n = normCard(label);
+      if (SHORT_NAMES[n]) return SHORT_NAMES[n];
+      return String(label || "").replace(/^(El|La|Los|Las)\s+/i, "").trim().toUpperCase();
+    }
+
+    function cardToneFixed(label) {
+      const n = normCard(label);
+      const idx = DECK_NUM_MAP.get(n) || 1;
+      return TONES[idx % TONES.length];
+    }
+
+    // ILUSTRACIONES DE LAS CARTAS
+    const K = "#0f172a", W = "#fff", Y = "#fde047", R = "#ef4444", G = "#22c55e", DG = "#15803d",
+          B = "#38bdf8", O = "#fb923c", BR = "#92400e", S = "#f2c19b", P = "#f472b6", GR = "#94a3b8";
+    const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+    const e = (x, y, rx, ry, f) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+    const r = (x, y, w, h, f, rx = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+    const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+    const l = (d, s = K, w = 2.5) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}"/>`;
+    const ojos = (x1, x2, y, t = 2) => c(x1, y, t, K) + c(x2, y, t, K);
+    const cara = (x, y, t, piel = S) => c(x, y, t, piel) + ojos(x - t / 3, x + t / 3, y - 1, 1.5) + l(`M${x - 3} ${y + t / 2}q3 3 6 0`, K, 1.5);
+
+    const ARTE = {
+      "el gallo": p("M14 34Q4 14 18 10Q14 24 26 32Z", DG) + e(30, 40, 17, 13, W) + c(42, 24, 10, W) + p("M36 16q2-10 6-3q4-8 6 0q6-3 3 6Z", R) + p("M51 22l10 4-10 4Z", O) + c(47, 33, 3.5, R) + c(44, 22, 2, K) + l("M26 52v9M36 52v9", O, 3),
+      "el diablo": p("M16 6q0 16 12 16ZM48 6q0 16-12 16Z", Y) + c(32, 34, 18, R) + ojos(25, 39, 31, 3) + l("M22 24l9 4M42 24l-9 4") + p("M22 40q10 14 20 0Z", W) + p("M28 50l4 12 4-12Z", K),
+      "la dama": c(32, 14, 11, BR) + cara(32, 17, 9) + p("M22 28h20l-4 12 14 22H12l14-22Z", P) + r(24, 38, 16, 4, Y) + c(48, 30, 6, R) + l("M48 36v10", DG),
+      "el catrin": r(22, 2, 20, 16, K) + r(14, 16, 36, 5, K) + r(22, 13, 20, 3, R, 0) + cara(32, 30, 10) + l("M26 35q6-4 12 0") + p("M16 62l4-20h24l4 20Z", K) + p("M26 42h12l-6 14Z", W) + p("M27 42l5 3 5-3v6l-5-3-5 3Z", R),
+      "el paraguas": p("M6 32a26 24 0 0 1 52 0q-6-6-13 0q-6-6-13 0q-7-6-13 0q-7-6-13 0Z", R) + p("M19 32q2-22 13-24q11 2 13 24q-6-6-13 0q-7-6-13 0Z", Y) + l("M32 30v24a5 5 0 0 1-10 0", K, 4),
+      "la sirena": p("M20 14q12-18 24 0l4 20H16Z", O) + cara(32, 18, 9) + p("M25 27h14l-3 12H28Z", S) + p("M26 30h12v5H26Z", P) + p("M28 38h9q8 12-4 18l15 4-6-10q2 14-12 12q-14-4 0-24Z", G),
+      "la escalera": l("M20 4L14 60M44 4l6 56", BR, 6) + l("M19 14h26M18 25h28M17 36h30M16 47h32", Y, 4),
+      "la botella": r(26, 4, 12, 8, R) + p("M28 12h8v10l8 10v26q0 4-4 4H24q-4 0-4-4V32l8-10Z", DG) + r(20, 36, 24, 16, Y, 0) + c(32, 44, 5, R),
+      "el barril": p("M18 6h28q12 26 0 52H18Q6 32 18 6Z", BR) + l("M14 18h36M14 46h36", GR, 5) + l("M24 8q-6 24 0 48M32 8v48M40 8q6 24 0 48", K, 1),
+      "el arbol": r(27, 38, 10, 24, BR) + c(20, 28, 14, DG) + c(44, 28, 14, DG) + c(32, 18, 15, G) + c(32, 34, 13, G) + c(24, 24, 3, R) + c(40, 30, 3, R),
+      "el melon": e(30, 30, 24, 22, "#d9f99d") + l("M10 20q20 20 42 4M8 34q22 16 44 0M22 10q-10 20 6 40M40 10q12 20-4 40", DG, 1.5) + p("M26 46q18 22 34-4Z", O) + l("M26 46q18 22 34-4", DG, 4) + l("M30 9V3", DG, 3),
+      "el valiente": cara(30, 18, 11) + p("M19 14q10-14 23 0Z", K) + l("M25 22q5-3 10 0") + p("M18 30h24l4 22H14Z", W) + p("M14 30l26 30-10 2-18-22Z", R) + l("M44 36l8 6", S, 6) + p("M50 40l4-4 6-26-12 22Z", GR) + l("M46 36l12 8", BR, 4),
+      "el sombrero": e(32, 44, 29, 11, Y) + p("M18 42q2-36 14-36t14 36q-14 8-28 0Z", Y) + l("M19 36q13 7 26 0", R, 6) + l("M5 44q27 18 54 0", BR, 3),
+      "la muerte": l("M50 6v54", BR, 4) + p("M50 8Q28 0 18 18q16-10 32 0Z", GR) + p("M10 62q0-44 20-44t20 44Z", K) + c(30, 30, 11, W) + ojos(26, 34, 29, 3) + p("M28 34h4l-2-3Z", K) + l("M25 37h10M28 35v4M32 35v4", K, 1.5),
+      "la pera": p("M32 12c10 0 8 14 14 22c10 14 2 28-14 28S8 48 18 34c6-8 4-22 14-22Z", "#bef264") + l("M32 13q0-8 5-10", BR, 4) + p("M34 10q14-10 20 2q-12 8-20-2Z", DG) + e(24, 44, 3, 7, W),
+      "la bandera": r(8, 6, 4, 56, BR) + r(12, 10, 16, 32, DG, 0) + r(28, 10, 16, 32, W, 0) + r(44, 10, 16, 32, R, 0) + c(36, 26, 5, BR) + l("M29 30q7 8 14 0", DG, 2) + c(10, 5, 4, Y),
+      "el bandolon": l("M38 28L54 8", BR, 8) + r(48, 2, 12, 10, K) + e(24, 42, 20, 18, O) + c(27, 39, 6, K) + l("M16 50L52 10M20 54L55 14", W, 1) + l("M12 46l10 12", K, 4),
+      "el violoncello": r(29, 2, 6, 22, K) + c(32, 6, 4, BR) + p("M32 16c18 0 16 14 9 18c14 8 9 26-9 26S9 42 23 34c-7-4-9-18 9-18Z", "#b45309") + l("M29 8v48M35 8v48", W, 1) + l("M22 36q-4 6 2 10M42 36q4 6-2 10", K, 2) + r(25, 46, 14, 4, K) + l("M32 60v4", K, 3),
+      "la garza": l("M28 44v18M38 44l-4 10 6 8", O, 3) + e(30, 38, 18, 10, W) + p("M12 38L2 48l18-4Z", GR) + l("M42 36q12-4 2-14t2-14", W, 6) + c(46, 9, 5, W) + p("M49 7l14 5-14 1Z", Y) + c(47, 8, 1.5, K),
+      "el pajaro": l("M4 50h56", BR, 5) + p("M18 34L2 24l6 18Z", "#1d4ed8") + e(30, 34, 17, 14, B) + c(43, 24, 10, B) + p("M51 22l11 4-11 4Z", O) + c(45, 22, 2.5, K) + p("M20 32q10-10 20 4q-12 8-20-4Z", "#1d4ed8") + l("M26 46v5M36 46v5", O, 3),
+      "la mano": p("M18 62V40L8 28q4-6 12 4V10q4-6 8 0v20h2V6q4-6 8 0v24h2V9q4-6 8 0v23h2V17q4-6 8 0v27q0 12-10 18Z", S) + l("M24 42q8 8 20 2", BR, 2) + r(18, 56, 30, 8, B),
+      "la bota": p("M20 4h22v34q18 4 18 14v6H20Z", BR) + r(18, 56, 44, 6, K) + r(20, 4, 22, 7, Y) + l("M25 18q6 8 12 0M25 26q6 8 12 0", Y, 2),
+      "la luna": p("M40 4a29 29 0 1 0 20 46A25 25 0 0 1 40 4Z", Y) + c(20, 30, 2.5, K) + l("M16 42q6 6 12 2", K, 2) + c(48, 16, 3, W) + c(54, 30, 2, W),
+      "el cotorro": l("M6 50h52", BR, 5) + p("M20 40L8 62l18-12Z", R) + e(30, 34, 15, 19, G) + c(36, 18, 13, G) + c(40, 15, 5, Y) + c(40, 15, 2, K) + p("M46 16q14 0 6 16q-2-8-8-8Z", O) + p("M20 26q16 4 8 24q-12-6-8-24Z", DG),
+      "el borracho": cara(28, 18, 11) + c(28, 20, 3, R) + p("M14 12q14-16 28-2Z", BR) + p("M14 30q14-4 26 2l4 30H10Z", "#64748b") + l("M38 36l10 2", S, 6) + r(46, 26, 10, 22, DG) + r(48, 18, 6, 10, DG) + c(56, 12, 2, W) + c(60, 6, 3, W),
+      "el negrito": p("M16 62q0-24 16-24t16 24Z", W) + l("M24 40v22M40 40v22", R, 4) + cara(32, 24, 13, "#8d5524") + e(32, 11, 19, 4, Y) + p("M22 11q0-12 10-10t10 10Z", Y) + l("M22 9h20", K, 3) + p("M26 40l6 3 6-3v8l-6-3-6 3Z", K),
+      "el corazon": p("M32 58S4 40 4 21C4 6 24 2 32 17C40 2 60 6 60 21c0 19-28 37-28 37Z", R) + l("M2 52L62 10", Y, 4) + p("M62 10l-12 1 7 9Z", Y) + e(17, 18, 4, 7, P),
+      "la sandia": p("M4 20q28 60 56 0Z", DG) + p("M9 20q23 49 46 0Z", "#d9f99d") + p("M13 20q19 40 38 0Z", R) + e(24, 28, 2, 3, K) + e(32, 36, 2, 3, K) + e(40, 28, 2, 3, K),
+      "el tambor": p("M10 24h44v28q-22 12-44 0Z", R) + e(32, 24, 22, 9, W) + l("M11 28l9 28 9-23 9 24 9-24 6 17", Y, 2) + l("M6 4l24 20M58 4L36 22", BR, 4) + c(6, 4, 4, W) + c(58, 4, 4, W),
+      "el camaron": p("M50 14C22 2 2 30 18 48q10 12 26 6l-4-10q-20 8-18-14q4-18 26-6Z", "#fb7185") + p("M42 46l18-2-8 8 6 8-18-6Z", R) + l("M14 26l12 6M16 42l10-6M30 14l2 12", W, 2) + c(46, 17, 3, K) + l("M50 14Q62 6 60 26M50 14Q58 0 40 2", R, 1.5),
+      "las jaras": l("M10 58L50 12M54 58L14 12M32 60V10", BR, 4) + p("M56 6l-3 14-10-9ZM8 6l3 14 10-9ZM32 0l-7 12h14Z", GR) + l("M10 58l-6-2M10 58l2 6M54 58l6-2M54 58l-2 6M32 58l-6 6M32 58l6 6", R, 3) + l("M18 36q14 8 28 0", Y, 5),
+      "el musico": e(28, 10, 22, 6, K) + p("M17 9q2-12 11-9t11 9Z", K) + cara(28, 20, 10) + p("M10 62q2-30 18-30t18 30Z", "#1e3a8a") + e(36, 49, 13, 11, O) + c(36, 49, 4, K) + l("M42 44l18-18", BR, 5) + p("M6 30v-14l8-2v3l-5 1v12Z", Y) + c(6, 30, 3.5, Y),
+      "la arana": l("M32 0v24", W, 1.5) + l("M24 34Q10 22 4 34M24 40Q10 34 6 50M26 44Q16 46 16 60M26 30Q16 14 8 16M40 34q14-12 20 0M40 40q14-6 18 10M38 44q10 2 10 16M38 30q10-16 18-14", K, 3) + e(32, 42, 12, 14, K) + c(32, 27, 8, K) + c(29, 25, 2.5, W) + c(35, 25, 2.5, W) + p("M28 36h8l-4 6 4 6h-8l4-6Z", R),
+      "el soldado": l("M50 4v56", BR, 4) + l("M50 2v16", GR, 3) + cara(28, 22, 10) + p("M16 18q0-16 12-16t12 16Z", DG) + r(14, 16, 28, 4, DG) + p("M14 62l4-28h20l4 28Z", DG) + l("M18 36l22 24", BR, 4) + c(28, 44, 2.5, Y) + l("M38 40l12 2", DG, 6),
+      "la estrella": p("M32 2l8 20 22 2-17 14 6 23-19-13-19 13 6-23L2 24l22-2Z", Y) + ojos(27, 37, 31) + l("M26 38q6 6 12 0"),
+      "el cazo": p("M8 24h48q-2 34-24 34T8 24Z", "#c2410c") + e(32, 24, 24, 7, O) + e(32, 25, 18, 4, BR) + l("M8 28q-10 6 4 14M56 28q10 6-4 14", O, 4) + l("M24 14q-4-6 2-10M34 16q-4-6 2-12M44 14q-4-6 2-10", W, 2),
+      "el mundo": c(32, 30, 24, B) + p("M16 14q14-8 18 4q-2 8-10 8q4 14-6 14q-10-10-2-26ZM40 28q12-6 14 6q-4 12-12 14q2-10-2-20Z", G) + l("M8 30q24 10 48 0", W, 1.5) + p("M26 54h12l6 8H20Z", Y),
+      "el apache": p("M14 24q-10-16 2-22l8 16ZM50 24q10-16-2-22l-8 16ZM26 16L24 0h16l-2 16Z", W) + l("M18 6l4 10M46 6l-4 10M32 2v12", R, 3) + cara(32, 30, 12, "#c68642") + r(19, 17, 26, 6, R) + l("M22 33h6M36 33h6", Y, 2.5) + p("M14 62q2-20 18-20t18 20Z", BR) + l("M22 46q10 10 20 0", B, 3),
+      "el nopal": e(32, 40, 13, 18, G) + e(17, 26, 9, 13, G) + e(47, 22, 9, 13, G) + c(17, 12, 4, R) + c(47, 8, 4, Y) + c(32, 22, 4, P) + l("M28 32h2M37 40h2M28 48h2M16 24h2M46 20h2M35 52h2", K, 2) + p("M16 56h32l-4 8H20Z", BR),
+      "el alacran": l("M32 40q26 4 24-18T36 10", "#7c2d12", 7) + p("M38 4l-12 6 11 7Z", K) + e(26, 42, 12, 9, "#7c2d12") + l("M20 36L12 24M30 34l-2-12M18 46L6 50M24 50l-4 11M34 49l6 11M38 44l14 8", "#7c2d12", 3) + c(11, 20, 6, "#7c2d12") + c(28, 19, 6, "#7c2d12") + ojos(22, 28, 40, 1.5),
+      "la rosa": l("M32 34v30", DG, 4) + p("M32 50q-18 0-20-12q16-2 20 12ZM32 46q16 2 20-12q-16-2-20 12Z", G) + c(32, 22, 20, R) + l("M32 22q6-2 4 4q-8 8-12-2q0-14 14-12q12 6 6 18q-12 12-24 0", "#7f1d1d", 2.5),
+      "la calavera": p("M8 28C8-6 56-6 56 28q0 10-9 14v12q-15 8-30 0V42q-9-4-9-14Z", W) + c(22, 28, 7, K) + c(42, 28, 7, K) + c(22, 28, 2.5, P) + c(42, 28, 2.5, B) + p("M29 42l3-7 3 7Z", K) + l("M20 50h24M26 46v9M32 46v10M38 46v9", K, 1.5) + c(32, 13, 4, O),
+      "la campana": r(28, 2, 8, 8, BR) + p("M32 8c-20 0-14 28-24 38h48C46 36 52 8 32 8Z", Y) + r(6, 44, 52, 7, O, 3) + c(32, 57, 6, BR) + l("M22 20q-2 12-6 18", W, 3),
+      "el cantarito": p("M24 4h16l-2 14q16 8 14 24q-4 20-20 20T12 42q-2-16 14-24Z", "#c2410c") + l("M24 12Q4 12 16 32", BR, 5) + r(22, 2, 20, 5, BR) + l("M13 38l7-6 6 6 6-6 6 6 6-6 7 6", Y, 2.5) + l("M15 48h34", W, 2),
+      "el venado": l("M24 20Q8 16 10 2M14 10l-8-2M40 20q16-4 14-18M50 10l8-2", BR, 4) + p("M22 24L6 26l14 10ZM42 24l16 2-14 10Z", "#d97706") + p("M18 24q14-12 28 0q-2 24-14 38q-12-14-14-38Z", "#d97706") + ojos(25, 39, 32, 3) + e(32, 56, 6, 5, K) + e(32, 46, 6, 9, "#fde68a"),
+      "el sol": l("M32 0v12M32 52v12M0 32h12M52 32h12M9 9l9 9M46 46l9 9M55 9l-9 9M18 46l-9 9", Y, 5) + c(32, 32, 18, O) + c(32, 32, 15, Y) + ojos(26, 38, 28, 2.5) + l("M24 37q8 9 16 0"),
+      "la corona": p("M6 50L4 16l16 16L32 8l12 24 16-16-2 34Z", Y) + r(6, 48, 52, 10, O) + c(4, 14, 4, W) + c(32, 7, 4, W) + c(60, 14, 4, W) + c(18, 53, 3, R) + c(32, 53, 3, B) + c(46, 53, 3, G),
+      "la chalupa": l("M2 54q8-6 16 0t16 0t16 0t16 0", B, 4) + p("M4 40h56L48 54H16Z", BR) + l("M6 40h52", Y, 3) + cara(30, 18, 8) + p("M22 26h16l4 14H18Z", P) + e(30, 11, 13, 3, Y) + c(12, 36, 5, R) + c(48, 36, 5, O) + c(54, 35, 4, G) + l("M40 28l14 26", K, 2.5),
+      "el pescado": p("M44 32l18-16v32Z", O) + e(28, 32, 24, 16, B) + p("M22 17q12-14 20 2ZM24 47q8 12 16 0Z", O) + c(15, 28, 5, W) + c(14, 28, 2.5, K) + l("M24 22q8 10 0 20M32 24q6 8 0 16M40 25q5 7 0 14", W, 2) + l("M4 36h8"),
+      "el aguila": p("M28 26Q14 4 0 10q4 8 8 8q-4 4 0 8q4 2 8 0q-2 6 14 12ZM36 26q14-22 28-16q-4 8-8 8q4 4 0 8q-4 2-8 0q2 6-14 12Z", BR) + e(32, 36, 9, 17, BR) + c(32, 18, 9, W) + p("M29 19h8q2 10-6 10q4-4-2-6Z", Y) + ojos(28, 36, 16, 1.5) + p("M24 50l8 14 8-14Z", W) + l("M26 52l-3 8M38 52l3 8", Y, 3),
+      "el pino": r(28, 50, 8, 14, BR) + p("M32 2l14 20h-6l13 16h-7l14 16H4l14-16h-7l13-16h-6Z", DG) + l("M22 36q10 6 20 0M16 50q16 6 32 0", G, 3),
+      "la rana": e(32, 56, 28, 7, DG) + e(12, 46, 9, 7, G) + e(52, 46, 9, 7, G) + e(32, 38, 20, 17, "#4ade80") + c(20, 20, 10, "#4ade80") + c(44, 20, 10, "#4ade80") + c(20, 19, 6, W) + c(44, 19, 6, W) + ojos(20, 44, 19, 3) + l("M18 38q14 12 28 0") + e(32, 49, 9, 5, "#d9f99d"),
+      "la maceta": l("M32 40V16M32 36L18 20M32 36l14-16", DG, 3) + e(22, 32, 8, 4, G) + e(42, 32, 8, 4, G) + c(32, 12, 9, P) + c(16, 18, 7, R) + c(48, 18, 7, W) + c(32, 12, 3, Y) + c(16, 18, 2.5, Y) + c(48, 18, 2.5, Y) + p("M16 42h32l-6 22H22Z", "#c2410c") + r(13, 38, 38, 7, O)
+    }
+
+    function cardArtSVG(label) {
+      const dibujo = ARTE[normCard(label)];
+      if (!dibujo) return "";
+      return `<svg viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 1px #0f172a) drop-shadow(0 1px 1px #0f172a)">${dibujo}</svg>`;
+    }
+
+    function shuffleArray(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+      return c;
+    }
+
+    let soundEnabled = true, voiceEnabled = true, audioCtx = null, compactLevel = 0, cardCols = "auto";
+    let vozActual = null;
+    function speakCard(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        const voz = window.speechSynthesis;
+        if (voz.speaking || voz.pending) voz.cancel();
+        // Voz un poco lenta para que se entienda
+        vozActual = new SpeechSynthesisUtterance(String(text));
+        vozActual.lang = "es-MX"; vozActual.rate = 0.85;
+        const voces = voz.getVoices();
+        const esp = voces.find(v => v.lang.replace("_", "-") === "es-MX") || voces.find(v => v.lang.startsWith("es"));
+        if (esp) vozActual.voice = esp;
+        voz.resume();
+        voz.speak(vozActual);
+      } catch {}
+    }
+    // Mantiene despierta la bocina para que no se coma el inicio de las palabras
+    let bocinaLista = false;
+    document.addEventListener("click", () => {
+      if (bocinaLista || !soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 30; g.gain.value = 0.001;
+        o.connect(g); g.connect(audioCtx.destination); o.start();
+        bocinaLista = true;
+      } catch {}
+    }, true);
+    // SONIDOS EXTRA
+    function nota(freq, inicio = 0, dur = 0.2, tipo = "triangle", vol = 0.18, hasta = 0) {
+      const t = audioCtx.currentTime + inicio;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type = tipo; o.frequency.setValueAtTime(freq, t);
+      if (hasta) o.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    function aplausos(inicio = 0, dur = 2.5) {
+      const n = Math.floor(audioCtx.sampleRate * 0.03);
+      const buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      for (let k = 0; k < dur * 60; k++) {
+        const src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+        src.buffer = buf; g.gain.value = 0.05 + Math.random() * 0.1;
+        src.connect(g); g.connect(audioCtx.destination);
+        src.start(audioCtx.currentTime + inicio + Math.random() * dur);
+      }
+    }
+    const SONIDOS = {
+      correcto: () => { nota(1318, 0, 0.5, "sine", 0.22); nota(1760, 0.09, 0.7, "sine", 0.18); },
+      ocultar: () => nota(600, 0, 0.15, "sine", 0.1, 300),
+      pregunta: () => [392, 523, 659, 784, 659, 784].forEach((f, i) => nota(f, i * 0.11, 0.18, "square", 0.08)),
+      strike: () => { nota(110, 0, 0.7, "sawtooth", 0.3); nota(116, 0, 0.7, "square", 0.2); },
+      tresTaches: () => [220, 196, 175, 147].forEach((f, i) => nota(f, 0.8 + i * 0.28, 0.35, "sawtooth", 0.2)),
+      bote: () => { [523, 523, 523, 659, 784, 659, 1046].forEach((f, i) => nota(f, i * 0.13, 0.3)); aplausos(0.8, 2); },
+      robo: () => { [300, 450, 600, 900].forEach((f, i) => nota(f, i * 0.07, 0.12, "square", 0.12)); aplausos(0.4, 1.5); },
+      loteria: () => { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => nota(f, i * 0.14, 0.35, "square", 0.1)); [523, 659, 784, 1046].forEach(f => nota(f, 1.05, 1.4)); aplausos(0.5, 3.5); },
+      ganador: () => { [659, 784, 988, 1318].forEach((f, i) => nota(f, i * 0.1, 0.3)); aplausos(0.3, 1.8); },
+      puntos: () => { nota(988, 0, 0.1, "square", 0.1); nota(1318, 0.09, 0.4, "square", 0.1); },
+      carta: () => { nota(300, 0, 0.12, "sine", 0.12, 900); nota(880, 0.12, 0.25); },
+      frijol: () => nota(500, 0, 0.12, "sine", 0.25, 120),
+      inicio: () => [392, 392, 523, 659, 784].forEach((f, i) => nota(f, i * 0.15, 0.25, "square", 0.1)),
+      turno: () => { nota(440, 0, 0.12); nota(660, 0.12, 0.18); },
+      misterio: () => [330, 311, 330, 262].forEach((f, i) => nota(f, i * 0.2, 0.35, "sine", 0.2)),
+      tictac: () => nota(1500, 0, 0.04, "square", 0.07)
+    };
+    function sonidosPorCambios(a, b) {
+      if (!a) return;
+      if (b.podio && !a.podio) { lanzarConfeti(); playTone("loteria"); }
+      if (b.bastaRonda && a.bastaRonda !== b.bastaRonda) playTone("inicio");
+      if (b.campeon && !a.campeon) { document.getElementById("pantallaCampeon").style.display = "flex"; lanzarConfeti(); playTone("loteria"); return; }
+      if ((b.buzzerWinner && String(b.buzzerWinner.name).includes("LOTERÍA") && b.buzzerWinner.ts !== a.buzzerWinner?.ts) || (b.roundWinner && !a.roundWinner) || (b.rondasA || 0) > (a.rondasA || 0) || (b.rondasB || 0) > (a.rondasB || 0)) lanzarConfeti();
+      const cambio = (k) => JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null);
+      if (cambio("game")) playTone("turno");
+      if (cambio("qGlobalIndex") || cambio("customQuestion")) playTone("pregunta");
+      const abiertas = (d) => Object.values(d.revealed || {}).filter(Boolean).length;
+      if (abiertas(b) > abiertas(a)) playTone("correcto"); else if (abiertas(b) < abiertas(a) && b.pot) playTone("ocultar");
+      if ((b.strikes || 0) > (a.strikes || 0)) { playTone("strike"); if (b.strikes === 3) playTone("tresTaches"); }
+      const subeA = (b.scoreA || 0) > (a.scoreA || 0), subeB = (b.scoreB || 0) > (a.scoreB || 0);
+      if (subeA || subeB) playTone(cambio("activeTeam") ? "robo" : "bote"); else if (cambio("activeTeam")) playTone("turno");
+      const w = b.buzzerWinner;
+      if (w && w.ts !== a.buzzerWinner?.ts) {
+        if (String(w.name).includes("LOTERÍA")) { playTone("loteria"); speakCard(w.name); } else playTone("buzz");
+      }
+      if (b.roundWinner && cambio("roundWinner")) playTone("ganador");
+      if (Object.entries(b.players || {}).some(([k, v]) => (v.points || 0) > (a.players?.[k]?.points || 0))) playTone("puntos");
+      if (b.loteriaStarted && !a.loteriaStarted) playTone("inicio"); 
+      if (cambio("bombEndAt") && b.bombEndAt) playTone(a.bombEndAt && b.bombEndAt < a.bombEndAt && b.bombEndAt <= Date.now() + 1000 ? "boom" : "inicio");
+      if (cambio("impostorKey")) playTone("misterio");
+      if (b.impostorRevealed && !a.impostorRevealed) playTone("buzz");
+      if (cambio("whoAmIHint") || cambio("bastaLetter") || cambio("bastaCategory") || cambio("bombPrompt")) playTone("turno");
+      if (cambio("mimeEndAt") && b.mimeEndAt) playTone("inicio");
+    }
+    const loteriaTerminada = (d) => !!d && String(d.buzzerWinner?.name || "").includes("LOTERÍA");
+    const loteriaEnJuego = (d) => !!d && !!d.loteriaStarted && !loteriaTerminada(d);
+    // Borra los frijoles en todos los celulares cuando hay partida nueva
+    function revisarPartidaNueva(d) {
+      const marca = String(d.loteriaShuffledDeck || ""), llave = `loteriaPartida_${currentRoom}`;
+      if (localStorage.getItem(llave) === marca) return;
+      localStorage.setItem(llave, marca);
+      playerCards.forEach(c => c.marked.clear()); savePlayerCards();
+    }
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (SONIDOS[type]) { SONIDOS[type](); return; }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === "click") { osc.type = "sine"; osc.frequency.setValueAtTime(720, now); gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05); osc.start(now); osc.stop(now + 0.06); }
+        else if (type === "send") { osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); osc.frequency.setValueAtTime(760, now + 0.06); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16); osc.start(now); osc.stop(now + 0.17); }
+        else if (type === "reveal") { osc.type = "triangle"; osc.frequency.setValueAtTime(660, now); osc.frequency.setValueAtTime(990, now + 0.08); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25); osc.start(now); osc.stop(now + 0.26); }
+        else if (type === "buzz") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(160, now + 0.35); gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38); osc.start(now); osc.stop(now + 0.4); }
+        else if (type === "strike") { osc.type = "square"; osc.frequency.setValueAtTime(145, now); gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38); osc.start(now); osc.stop(now + 0.4); }
+        else if (type === "tick") { osc.type = "sine"; osc.frequency.setValueAtTime(1040, now); gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05); osc.start(now); osc.stop(now + 0.06); }
+        else if (type === "win") { [523,659,784,1046].forEach((f,i)=>{ const o=audioCtx.createOscillator(); const g=audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(0.18,now+i*0.1); g.gain.exponentialRampToValueAtTime(0.001,now+i*0.1+0.25); o.start(now+i*0.1); o.stop(now+i*0.1+0.26); }); }
+        else if (type === "boom") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(130, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.8); gain.gain.setValueAtTime(0.38, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85); osc.start(now); osc.stop(now + 0.86); }
+      } catch {}
+    }
+    document.addEventListener("click", (e) => { if (e.target.closest("button")) playTone("click"); }, true);
+
+    window.toggleSound = () => { soundEnabled = !soundEnabled; document.getElementById("soundToggle").textContent = soundEnabled ? "🔊 ON" : "🔇 OFF"; };
+    window.toggleVoice = () => { voiceEnabled = !voiceEnabled; document.getElementById("voiceToggle").textContent = voiceEnabled ? "🗣️ ON" : "🔇 OFF"; if (!("speechSynthesis" in window)) return alert("Este navegador no tiene voz. Abre la página en Chrome o Safari."); if (voiceEnabled) speakCard("Voz activada"); };
+    window.toggleIndividualBoard = () => { const el = document.getElementById("individualPanel"); el.style.display = el.style.display === "none" ? "block" : "none"; };
+    window.toggleInstructions = () => { const el = document.getElementById("instructionsBox"); el.style.display = el.style.display === "none" ? "block" : "none"; };
+    window.toggleDetonateBtn = () => { document.getElementById("manualDetonateBtn").style.display = document.getElementById("allowDetonateCheck").checked ? "inline-block" : "none"; };
+    window.togglePlayerMenu = () => { const el = document.getElementById("playerMenuDrawer"); el.style.display = el.style.display === "none" ? "block" : "none"; };
+    window.cycleCompactCards = () => {
+      compactLevel = (compactLevel + 1) % 3;
+      const labels = ["📐 Normal", "📐 Compacto", "📐 Mini"];
+      document.getElementById("compactBtn").textContent = labels[compactLevel];
+      if (latestState) renderState(latestState);
+    };
+    window.changeCardCols = (val) => { cardCols = val; if (latestState) renderState(latestState); };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let isHostUnlocked = sessionStorage.getItem("hostUnlocked") === "1";
+    let currentRoom = "FAM4", unsubscribe = null, latestState = null;
+    let tictacTimer = null, lastLoteriaCard = "", bombTimerRef = null, mimeInterval = null;
+    let autoLoteriaTimer = null, autoLoteriaActive = false, showSecret = false;
+    let playerCards = [];
+
+    const getRoomRef = (p = "") => ref(db, `rooms/${currentRoom}${p ? "/" + p : ""}`);
+    const safeKey = (name) => (name || "Jugador").trim().replace(/[.#$[\]/]/g, "").slice(0, 24) || "Jugador";
+    const getPlayerName = () => (document.getElementById("playerName").value || localStorage.getItem("myPlayerName") || "").trim();
+    const audienceText = (a) => ({ family:"Familia", friends:"Amigos", funny:"Graciosas", asada:"Carne asada", kids:"Niños", trivia:"Cultura" }[a] || "Familia y amigos");
+    const poolByAudience = (a) => a === "both" ? QUESTIONS : QUESTIONS.filter(q=>q.audience===a);
+    const loteriaModeText = (m) => ({ pozo:"Pozo", esquinas:"Esquinas", siete:"7 loco", llena:"Llena" }[m] || "Clásico");
+
+    function cardsStorageKey() { return `loteriaCards_${currentRoom}_${safeKey(getPlayerName()) || "anon"}`; }
+    function savePlayerCards() {
+      try { localStorage.setItem(cardsStorageKey(), JSON.stringify(playerCards.map(c => ({ grid:c.grid, twins:[...c.twins], marked:[...c.marked] })))); } catch {}
+    }
+    function loadPlayerCards() {
+      try {
+        const raw = localStorage.getItem(cardsStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            playerCards = parsed.map(c => ({
+              grid: Array.isArray(c.grid) ? c.grid : makeCardData().grid,
+              twins: new Set(Array.isArray(c.twins) ? c.twins : []),
+              marked: new Set(Array.isArray(c.marked) ? c.marked : [])
+            }));
+            return;
+          }
+        }
+      } catch {}
+      playerCards = [makeCardData()];
+      savePlayerCards();
+    }
+    function makeCardData() {
+      const pool = shuffleArray(LOTERIA_DECK);
+      const grid = pool.slice(0, 16);
+      const twins = new Set();
+      if (Math.random() < 0.45) {
+        const twin = pool[16] || "La Bota";
+        if (Math.random() < 0.5) { grid[5] = twin; grid[10] = twin; twins.add(5); twins.add(10); }
+        else { grid[6] = twin; grid[9] = twin; twins.add(6); twins.add(9); }
+      }
+      return { grid, twins, marked: new Set() };
+    }
+    function checkLoteriaWin(card, mode) {
+      const m = card.marked;
+      if (mode === "pozo") return [5, 6, 9, 10].every(i => m.has(i));
+      if (mode === "esquinas") return [0, 3, 12, 15].every(i => m.has(i));
+      if (mode === "siete") return m.size >= 7;
+      if (mode === "llena") return m.size >= 16;
+      const lines = [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+      return lines.some(line => line.every(i => m.has(i)));
+    }
+
+    async function callAI(mode, payload = {}) {
+      const url = (document.getElementById("aiEndpointInput").value || "").trim();
+      if (!url) return null;
+      try { const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, ...payload }) }); if (res.ok) return await res.json(); } catch {}
+      return null;
+    }
+
+    window.openHostAuth = () => {
+      if (isHostUnlocked) { setMode("host"); return true; }
+      const pin = prompt("PIN de conductor:");
+      if (pin === HOST_PIN) {
+        isHostUnlocked = true; sessionStorage.setItem("hostUnlocked", "1");
+        document.getElementById("tabHostLock").textContent = "🔓 Conductor";
+        document.getElementById("playerHostQuickBtn").style.display = "inline-block";
+        playTone("reveal"); setMode("host"); return true;
+      }
+      if (pin !== null) { playTone("strike"); alert("PIN incorrecto."); }
+      return false;
+    };
+    window.lockHost = () => {
+      stopAutoLoteria(); isHostUnlocked = false; sessionStorage.removeItem("hostUnlocked");
+      document.getElementById("tabHostLock").textContent = "🔒 Conductor";
+      document.getElementById("playerHostQuickBtn").style.display = "none";
+      setMode("board");
+    };
+    window.setMode = (m) => {
+      if (m === "host" && !isHostUnlocked) return openHostAuth();
+      document.getElementById("viewBoard").style.display = m==="board"?"block":"none";
+      document.getElementById("viewPlayer").style.display = m==="player"?"block":"none";
+      document.getElementById("viewHost").style.display = m==="host"?"block":"none";
+      document.getElementById("topBarCard").style.display = m==="player"?"none":"block";
+      document.getElementById("tabBoard").classList.toggle("active", m==="board");
+      document.getElementById("tabPlayer").classList.toggle("active", m==="player");
+      document.getElementById("tabHostLock").classList.toggle("active", m==="host");
+      if (latestState) renderState(latestState);
+    };
+
+    window.replaceCard = (cIdx) => { if (loteriaEnJuego(latestState)) return alert("Partida iniciada."); playerCards[cIdx] = makeCardData(); savePlayerCards(); if (latestState) renderState(latestState); };
+    window.removeLoteriaCard = (cIdx) => { if (loteriaEnJuego(latestState)) return alert("Partida iniciada."); if (playerCards.length <= 1) return alert("Debes tener al menos 1 tabla."); playerCards.splice(cIdx, 1); savePlayerCards(); if (latestState) renderState(latestState); };
+    window.addLoteriaCard = () => { if (loteriaEnJuego(latestState)) return alert("Partida iniciada."); if (playerCards.length >= 4) return alert("Máximo 4 tablas."); playerCards.push(makeCardData()); savePlayerCards(); if (latestState) renderState(latestState); };
+
+    function checkMarkCell(label, calledList) {
+      if (!Array.isArray(calledList) || !calledList.length) return { ok: false, isLatest: false };
+      const target = normCard(label);
+      const isLatest = target === normCard(calledList[calledList.length - 1]);
+      return { ok: calledList.some(c => normCard(c) === target), isLatest };
+    }
+
+    function renderLoteriaStack(calledList, mode, started) {
+      const terminada = loteriaTerminada(latestState);
+      const enJuego = started && !terminada;
+      if (!playerCards.length) loadPlayerCards();
+      const stack = document.getElementById("loteriaCardsStack");
+      const colClass = cardCols === "1" || playerCards.length === 1 ? "cols-1" : "cols-2";
+      const sizeClass = compactLevel === 2 ? "mini" : compactLevel === 1 ? "compact" : "";
+      stack.className = `cards-stack ${colClass} ${sizeClass}`;
+      stack.innerHTML = "";
+      let anyWon = false;
+      playerCards.forEach((card, cIdx) => {
+        const won = started && checkLoteriaWin(card, mode);
+        if (won) anyWon = true;
+        const wrap = document.createElement("div");
+        wrap.className = `loteria-card-wrap ${won ? "won" : ""}`;
+        const head = document.createElement("div");
+        head.className = "loteria-card-head";
+        head.innerHTML = `<span>TABLA #${cIdx + 1}</span>${enJuego ? "" : `<span><button class="btn-mini" onclick="replaceCard(${cIdx})">Cambiar</button> <button class="btn-mini btn-danger" ${playerCards.length === 1 ? "disabled" : ""} onclick="removeLoteriaCard(${cIdx})">Quitar</button></span>`}`;
+        wrap.appendChild(head);
+        const grid = document.createElement("div");
+        grid.className = "loteria-grid-4x4";
+        card.grid.forEach((label, idx) => {
+          const check = checkMarkCell(label, calledList);
+          const isMarked = card.marked.has(idx);
+          const num = DECK_NUM_MAP.get(normCard(label)) || (idx + 1);
+          const tone = cardToneFixed(label);
+          const shortLbl = shortCardName(label);
+          const cell = document.createElement("div");
+          cell.title = `#${num} ${label}`;
+          cell.className = `loteria-cell ${tone} ${card.twins.has(idx) ? "center-twin" : ""} ${check.isLatest ? "latest-hit" : ""} ${isMarked ? "marked" : ""}`;
+          cell.innerHTML = `<span class="cell-num-badge">${num}</span><div class="cell-art">${cardArtSVG(label)}</div><div class="cell-name-bar">${shortLbl}</div>${isMarked ? `<div class="frijol-chip"></div>` : ""}`;
+          cell.onclick = () => {
+            if (isMarked) { card.marked.delete(idx); savePlayerCards(); renderLoteriaStack(calledList, mode, started); return; }
+            if (!started || !check.ok) { playTone("strike"); return; }
+            card.marked.add(idx); savePlayerCards(); playTone("frijol"); renderLoteriaStack(calledList, mode, started);
+          };
+          grid.appendChild(cell);
+        });
+        wrap.appendChild(grid);
+        stack.appendChild(wrap);
+      });
+      const winBtn = document.getElementById("loteriaWinBtn");
+      winBtn.disabled = !anyWon || terminada;
+      winBtn.textContent = anyWon ? "🎉 ¡LOTERÍA!" : "🔒 Completa el modo para cantar ¡LOTERÍA!";
+    }
+
+    window.registerPlayer = async () => {
+      const raw = (document.getElementById("playerName").value || "").trim();
+      const team = document.getElementById("playerTeam").value;
+      if (!raw) return alert("Escribe tu nombre.");
+      localStorage.setItem("myPlayerName", raw); localStorage.setItem("myPlayerTeam", team);
+      loadPlayerCards();
+      const key = safeKey(raw);
+      await runTransaction(getRoomRef(`players/${key}`), (cur) => ({ ...(cur || {}), name: raw, team: team || (cur && cur.team) || "", points: (cur && cur.points) || 0 }));
+      document.getElementById("playerMenuDrawer").style.display = "none";
+      document.getElementById("playerSummaryBadge").textContent = team ? `${raw} · Eq ${team}` : raw;
+      playTone("reveal");
+      if (latestState) renderState(latestState);
+    };
+
+    window.connectRoom = () => {
+      const val = (document.getElementById("roomInput").value || "FAM4").trim().toUpperCase();
+      currentRoom = val.replace(/[^A-Z0-9_-]/g, "") || "FAM4";
+      document.getElementById("roomInput").value = currentRoom;
+      loadPlayerCards();
+      if (typeof unsubscribe === "function") unsubscribe();
+      latestState = null;
+      unsubscribe = onValue(getRoomRef(), (snap) => {
+        document.getElementById("connDot").classList.add("on");
+        document.getElementById("connText").textContent = currentRoom;
+        const data = snap.val();
+        if (!data) {
+          set(getRoomRef(), {
+            game: "100", audience: "both", teamA: "Equipo 1", teamB: "Equipo 2", activeTeam: "A",
+            scoreA: 0, scoreB: 0, pot: 0, qGlobalIndex: 0, strikes: 0, revealed: {},
+            buzzerWinner: null, roundWinner: null, bombEndAt: 0, bombPrompt: BOMB_PROMPTS[0],
+            impostorWord: IMPOSTOR_WORDS[0], impostorKey: "", impostorRevealed: false,
+            loteriaMode: "classic", loteriaStarted: false, loteriaShuffledDeck: shuffleArray(LOTERIA_DECK),
+            loteriaCurrent: "Esperando inicio...", loteriaCalled: [],
+            whoAmIHint: WHO_AM_I[0].hint, whoAmIAnswer: WHO_AM_I[0].answer,
+            bastaLetter: "A", bastaCategory: BASTA_CATS[0],
+            mimeEndAt: 0, mimePrompt: MIME_PROMPTS[0], mimeActorKey: "", mimeGuesserKey: "", mimeCount: 0, mimeGuesses: {}, players: {}
+          });
+          return;
+        }
+        sonidosPorCambios(latestState, data);
+        revisarPartidaNueva(data);
+        latestState = data;
+        renderState(data);
+      });
+    };
+
+    function getMimeLeader(guesses, players) {
+      let bestKey = "", bestCount = 0;
+      Object.entries(guesses || {}).forEach(([k, v]) => { const c = Number(v) || 0; if (c > bestCount) { bestCount = c; bestKey = k; } });
+      return { key: bestKey, count: bestCount, name: (players[bestKey] && players[bestKey].name) || bestKey || "" };
+    }
+
+    // ===== PREMIOS Y BARRA DEL PRESENTADOR =====
+    function crearBoton(texto, clase, accion) {
+      const b = document.createElement("button");
+      b.className = clase; b.textContent = texto; b.onclick = accion;
+      return b;
+    }
+    // Devuelve los botones de puntos que faltan por dar
+    function premiosPendientes(d) {
+      const game = d.game || "100", players = d.players || {}, lista = [];
+      const ganador = game === "loteria" ? d.buzzerWinner : game === "whoami" ? d.roundWinner : null;
+      if (ganador && ganador.key && !ganador.premiado) {
+        const pts = game === "loteria" ? 40 : 20;
+        lista.push(crearBoton(`🏆 Dar +${pts} a ${String(ganador.name).replace("¡LOTERÍA! ", "")}`, "btn-ok", () => darPremio(game === "loteria" ? "buzzerWinner" : "roundWinner", pts)));
+      }
+      if (game === "bomb" && d.bombEndAt && d.bombEndAt <= Date.now() && d.bombPremiada !== d.bombEndAt) {
+        Object.entries(players).forEach(([k, v]) => lista.push(crearBoton(`🏆 +25 ${v.name || k}`, "btn-ok", () => darPremioBomba(k, d.bombEndAt))));
+      }
+      if (game === "impostor" && d.impostorKey && !d.impostorPremiado) {
+        lista.push(crearBoton("🏆 Ganó el Impostor", "btn-danger", () => window.awardImpostorWin()));
+        lista.push(crearBoton("✅ Ganaron Inocentes", "btn-ok", () => window.awardInnocentsWin()));
+      }
+      return lista;
+    }
+    async function sumarPuntos(key, pts, nombre) {
+      await runTransaction(getRoomRef(`players/${key}`), (c) => ({ ...(c || { name: nombre || key, team: "" }), points: ((c && c.points) || 0) + pts }));
+    }
+    async function darPremio(campo, pts) {
+      let ganador = null;
+      const res = await runTransaction(getRoomRef(campo), (c) => { if (!c) return c; if (c.premiado) return undefined; ganador = c; return { ...c, premiado: true }; });
+      if (res.committed && ganador) await sumarPuntos(ganador.key, pts, String(ganador.name).replace("¡LOTERÍA! ", ""));
+    }
+    async function darPremioBomba(key, ronda) {
+      const res = await runTransaction(getRoomRef("bombPremiada"), (c) => c === ronda ? undefined : ronda);
+      if (res.committed) await sumarPuntos(key, 25);
+    }
+    function colorEquipo(btn, equipo) {
+      btn.classList.remove("btn-warn", "btn-ok", "equipo-a", "equipo-b");
+      btn.classList.add(equipo === "A" ? "equipo-a" : "equipo-b");
+    }
+    function nuevaPalabra() {
+      const usadas = (latestState && latestState.mimeUsadas) || [];
+      let libres = MIME_PROMPTS.filter(p => !usadas.includes(p));
+      const reinicia = !libres.length;
+      if (reinicia) libres = MIME_PROMPTS.filter(p => p !== latestState.mimePrompt);
+      const palabra = libres[Math.floor(Math.random() * libres.length)];
+      return { mimePrompt: palabra, mimeUsadas: reinicia ? [palabra] : [...usadas, palabra] };
+    }
+    // El o los que actuaron bien más palabras
+    function mejoresActores(players) {
+      const todos = Object.entries(players).map(([key, v]) => ({ key, name: v.name || key, actuadas: v.actuadas || 0 }));
+      const max = Math.max(0, ...todos.map(p => p.actuadas));
+      return max ? todos.filter(p => p.actuadas === max) : [];
+    }
+    // Menú de mímica del presentador
+    function pintarMimica(d) {
+      const caja = document.getElementById("barraMimica");
+      caja.replaceChildren();
+      if ((d.game || "100") !== "mime") return;
+      const players = d.players || {}, actor = d.mimeActorKey || "";
+      const select = document.createElement("select");
+      select.style.width = "100%";
+      select.add(new Option("🎭 ¿Quién va a actuar?", ""));
+      Object.entries(players).forEach(([k, v]) => select.add(new Option(v.name || k, k)));
+      select.value = players[actor] ? actor : "";
+      select.onchange = () => window.elegirActor(select.value);
+      caja.append(select);
+      if (!players[actor]) return;
+      const palabra = document.createElement("div");
+      palabra.className = "secret-word"; palabra.textContent = `🤫 ${d.mimePrompt || ""}`;
+      caja.append(palabra);
+      Object.entries(players).filter(([k]) => k !== actor).forEach(([k, v]) => {
+        const fila = document.createElement("div");
+        fila.className = "host-row"; fila.style.marginBottom = "4px";
+        const info = document.createElement("span");
+        info.textContent = `${v.name || k} · ${v.points || 0} pts`;
+        const boton = crearBoton("✅ Adivinó +5", "btn-ok", () => window.adivino(k));
+        boton.disabled = !d.mimeEndAt;
+        fila.append(info, boton); caja.append(fila);
+      });
+      const resumen = document.createElement("div");
+      resumen.className = "muted"; resumen.style.margin = "4px 0 6px";
+      resumen.textContent = `${players[actor].name || actor}: ${players[actor].actuadas || 0} palabras bien actuadas` + (d.mimeEndAt ? "" : " · Presiona ▶️ 1:30 para dar puntos");
+      caja.append(resumen);
+    }
+    window.elegirActor = requireHost((key) => update(getRoomRef(), { mimeActorKey: key, mimeEndAt: 0, mimeCount: 0, mimeGuesses: {}, ...nuevaPalabra() }));
+    window.saltarPalabra = requireHost(() => update(getRoomRef(), nuevaPalabra()));
+    window.adivino = requireHost((key) => {
+      const d = latestState, players = d.players || {}, actor = d.mimeActorKey;
+      if (!players[key] || !players[actor] || key === actor) return;
+      update(getRoomRef(), {
+        [`players/${key}/points`]: (players[key].points || 0) + 5,
+        [`players/${actor}/actuadas`]: (players[actor].actuadas || 0) + 1,
+        [`mimeGuesses/${key}`]: (Number((d.mimeGuesses || {})[key]) || 0) + 1,
+        mimeCount: (d.mimeCount || 0) + 1,
+        ...nuevaPalabra()
+      });
+    });
+
+    function pintarBarra() {
+      const d = latestState, barra = document.getElementById("barraPresentador");
+      const visible = isHostUnlocked && !!d;
+      barra.style.display = visible ? "block" : "none";
+      document.querySelector("main").style.paddingBottom = visible ? "56vh" : "10px";
+      // Botones de la vista Conductor
+      ["winnerQuickBomb", "winnerQuickLoteria", "winnerQuickWho", "winnerQuickBasta"].forEach(id => document.getElementById(id).replaceChildren());
+      document.querySelectorAll('#hostImpostor [onclick^="award"]').forEach(b => b.style.display = d && d.impostorKey && !d.impostorPremiado ? "" : "none");
+      if (!d) return;
+      const game = d.game || "100", a = d.activeTeam || "A", otro = a === "A" ? "B" : "A", pot = d.pot || 0;
+      const nombre = (t) => t === "A" ? (d.teamA || "Equipo 1") : (d.teamB || "Equipo 2");
+      const lugar = { bomb: "winnerQuickBomb", loteria: "winnerQuickLoteria", whoami: "winnerQuickWho", basta: "winnerQuickBasta" }[game];
+      if (lugar) document.getElementById(lugar).append(...premiosPendientes(d));
+      const turno = document.getElementById("turnSwitchBtn"), bote = document.getElementById("botonBote"), robo = document.getElementById("botonRobo");
+      colorEquipo(turno, a); colorEquipo(bote, a); colorEquipo(robo, otro);
+      bote.textContent = `🏆 Dar ${pot} a ${nombre(a)}`; robo.textContent = `⚡ Robo: ${nombre(otro)}`;
+      bote.style.display = robo.style.display = pot ? "" : "none";
+      if (!visible) return;
+
+      pintarMimica(d);
+      pintarRespuestas(d);
+      document.getElementById("barraPremios").replaceChildren(...premiosPendientes(d));
+      const acciones = [], add = (t, c, fn) => { const b = crearBoton(t, c, fn); acciones.push(b); return b; };
+      if (game === "100") {
+        if (d.campeon) add("🔄 Nueva partida (3 de 5)", "btn-danger", () => window.resetScores());
+        colorEquipo(add(`Turno: ${nombre(a)} 🔁`, "", () => window.swapTurn()), a);
+        add("❌ Tache", "btn-danger", () => window.addStrike());
+        if (pot) {
+          colorEquipo(add(`🏆 Dar ${pot} a ${nombre(a)}`, "", () => window.awardPotToActive()), a);
+          colorEquipo(add(`⚡ Robo: ${nombre(otro)}`, "", () => window.stealPot()), otro);
+        }
+        if (d.buzzerWinner) add("🔓 Liberar botón", "btn-warn", () => window.resetBuzz());
+        add("➡️ Otra pregunta", "btn-primary", () => window.randomQuestion());
+      } else if (game === "loteria") {
+        if (loteriaEnJuego(d)) {
+          add("📣 Carta", "btn-primary", () => window.drawLoteriaCard());
+          add(autoLoteriaActive ? "⏹️ Parar auto" : "⏱️ Auto", "btn-warn", () => window.toggleAutoLoteria());
+        } else if (!d.loteriaStarted) add("▶️ Iniciar", "btn-ok", () => window.startLoteriaGame());
+        if (d.loteriaStarted) add("🔄 Nueva partida", "btn-danger", () => window.resetLoteriaDeck());
+      } else if (game === "bomb") {
+        add("💣 Iniciar", "btn-warn", () => window.startRandomBomb());
+        add("🎲 Tema", "btn-primary", () => window.randomBombPrompt());
+      } else if (game === "impostor") {
+        add("🕵️ Repartir", "btn-primary", () => window.startImpostorRound());
+        add("Revelar", "btn-warn", () => window.revealImpostor());
+      } else if (game === "whoami") add("🎲 Otra ronda", "btn-primary", () => window.randomWhoAmI());
+      else if (game === "basta") {
+        add("🎲 Nueva ronda (60s)", "btn-primary", () => window.randomBasta());
+        if (d.bastaFin > Date.now()) add("⏹️ Terminar", "btn-warn", () => window.terminarBasta());
+      }
+      else if (game === "mime") {
+        if (d.players && d.players[d.mimeActorKey]) {
+          add("▶️ 1:30", "btn-primary", () => window.startMimeRound());
+          add("⏭️ Saltar", "btn-warn", () => window.saltarPalabra());
+        }
+        const mejores = mejoresActores(d.players || {});
+        if (mejores.length) add(`🏁 Final: +15 a ${mejores.map(m => m.name).join(" y ")} (${mejores[0].actuadas} actuadas)`, "btn-ok", () => window.awardBestMime());
+      }
+      add("🏆 Podio", "", () => window.verPodio(true));
+      document.getElementById("barraAcciones").replaceChildren(...acciones);
+      pintarRevisionBasta(d);
+      document.getElementById("barraRespuesta").style.display = game === "100" ? "flex" : "none";
+    }
+    // Respuestas que solo ve el presentador
+    let verRespuestas = true;
+    function pintarRespuestas(d) {
+      const caja = document.getElementById("barraRespuestas");
+      caja.replaceChildren();
+      caja.style.display = (d.game || "100") === "100" ? "grid" : "none";
+      if ((d.game || "100") !== "100") return;
+      const q = d.customQuestion || QUESTIONS[(d.qGlobalIndex ?? 0) % QUESTIONS.length];
+      const ojo = crearBoton(verRespuestas ? "🙈 Ocultar lista" : "👁️ Ver respuestas", "btn-mini", () => { verRespuestas = !verRespuestas; pintarRespuestas(latestState); });
+      ojo.style.gridColumn = "1 / -1";
+      caja.append(ojo);
+      if (!verRespuestas) return;
+      q.answers.forEach((r, i) => {
+        const abierta = !!(d.revealed || {})[i];
+        caja.append(crearBoton(`${abierta ? "✅" : "👆"} ${r.text} (${r.pts})`, abierta ? "btn-ok" : "", () => revealAnswer(i, r.pts, !abierta)));
+      });
+    }
+    window.minimizarBarra = () => { const el = document.getElementById("barraCuerpo"); el.style.display = el.style.display === "none" ? "block" : "none"; };
+    // El presentador escribe lo que dijeron, sin tener que ver las respuestas
+    window.revisarRespuesta = () => {
+      if (!isHostUnlocked || !latestState) return;
+      const input = document.getElementById("barraInput"), dicho = normCard(input.value);
+      if (dicho.length < 3) return alert("Escribe la respuesta.");
+      const q = latestState.customQuestion || QUESTIONS[(latestState.qGlobalIndex ?? 0) % QUESTIONS.length];
+      const idx = q.answers.findIndex(r => r.text.split("/").some(parte => { const p = normCard(parte); return p === dicho || ` ${p} `.includes(` ${dicho} `) || ` ${dicho} `.includes(` ${p} `); }));
+      input.value = "";
+      if (idx < 0) return window.addStrike();
+      if (!(latestState.revealed || {})[idx]) revealAnswer(idx, q.answers[idx].pts, true);
+    };
+
+    const PORTADAS = {
+      "100": ["👨‍👩‍👧‍👦", "🎤", "💯", "#7c3aed", "#db2777", "100 Dijeron"], bomb: ["🔥", "💣", "⏰", "#b91c1c", "#ea580c", "La Bomba"],
+      impostor: ["👀", "🕵️", "❓", "#1e3a8a", "#6d28d9", "El Impostor"], loteria: ["🐓", "🃏", "🌵", "#0d9488", "#ca8a04", "Lotería"],
+      whoami: ["🤔", "🎭", "💡", "#0369a1", "#0d9488", "¿Quién soy?"], basta: ["✏️", "🔤", "✋", "#15803d", "#0284c7", "¡Basta!"],
+      mime: ["🤫", "🎬", "🕺", "#9d174d", "#7c3aed", "Mímica"]
+    };
+    function pintarPortadas(game) {
+      const [a, b, c, c1, c2, titulo] = PORTADAS[game] || PORTADAS["100"];
+      ["portadaBoard", "portadaPlayer"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el.dataset.game === game) return;
+        el.dataset.game = game; el.style.setProperty("--c1", c1); el.style.setProperty("--c2", c2);
+        el.innerHTML = `<div class="iconos"><span>${a}</span><span>${b}</span><span>${c}</span></div><strong>${titulo}</strong>`;
+      });
+    }
+    function lanzarConfeti() {
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement("span");
+        c.className = "confeti"; c.textContent = ["🎉", "⭐", "🎊", "✨", "🟡", "🔵", "🟣"][i % 7];
+        c.style.left = Math.random() * 95 + "vw"; c.style.animationDuration = 2 + Math.random() * 2 + "s"; c.style.animationDelay = Math.random() + "s";
+        document.body.appendChild(c); setTimeout(() => c.remove(), 5500);
+      }
+    }
+    function pintarRondas(d) {
+      const a = d.rondasA || 0, b = d.rondasB || 0;
+      document.getElementById("rondasA").textContent = "🔵".repeat(a) + "⚪".repeat(Math.max(0, 3 - a));
+      document.getElementById("rondasB").textContent = "🟠".repeat(b) + "⚪".repeat(Math.max(0, 3 - b));
+      document.getElementById("rondaTexto").textContent = d.campeon ? "¡Fin!" : `Ronda ${Math.min(5, a + b + (d.rondaCerrada ? 0 : 1))} de 5`;
+      const pantalla = document.getElementById("pantallaCampeon");
+      if (!d.campeon || d.game !== "100") pantalla.style.display = "none";
+      document.getElementById("nombreCampeon").textContent = d.campeon ? `¡Ganó ${d.campeon === "A" ? d.teamA || "Equipo 1" : d.teamB || "Equipo 2"}!` : "";
+    }
+    // ===== BASTA, VOTOS, PODIO, QR Y PANTALLA =====
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    let bastaReloj = null, bastaRondaVista = null;
+    const bastaValida = (d, texto) => { const t = normCard(texto); return t.length >= 2 && t.startsWith(normCard(d.bastaLetter)); };
+    function puntosBasta(d) {
+      const resp = d.bastaResp || {}, mal = d.bastaMal || {}, lista = [];
+      Object.entries(resp).forEach(([key, arr]) => [0, 1, 2].forEach(i => {
+        const texto = (arr && arr[i]) || "";
+        const ok = bastaValida(d, texto) && !mal[`${key}_${i}`];
+        const repetida = ok && Object.entries(resp).some(([k, o]) => k !== key && !mal[`${k}_${i}`] && normCard((o && o[i]) || "") === normCard(texto));
+        lista.push({ key, i, texto, pts: ok ? (repetida ? 5 : 10) : 0 });
+      }));
+      return lista;
+    }
+    function pintarBasta(d) {
+      const cats = d.bastaCats || [], inputs = document.querySelectorAll("#misBastas input");
+      if (bastaRondaVista !== d.bastaRonda) {
+        bastaRondaVista = d.bastaRonda;
+        const mias = (d.bastaResp || {})[safeKey(getPlayerName())] || [];
+        inputs.forEach((el, i) => el.value = mias[i] || "");
+      }
+      document.querySelectorAll("#misBastas span").forEach((el, i) => el.textContent = cats[i] || "Espera la ronda");
+      document.getElementById("miBastaLetra").textContent = `Letra "${d.bastaLetter || "A"}"`;
+      clearInterval(bastaReloj);
+      const tic = () => {
+        const faltan = Math.max(0, Math.ceil(((d.bastaFin || 0) - Date.now()) / 1000));
+        document.getElementById("miBastaTiempo").textContent = faltan;
+        document.getElementById("bastaStatus").textContent = faltan ? `⏱️ ${faltan} segundos` : "¡Tiempo!";
+        inputs.forEach(el => el.disabled = !faltan);
+        document.getElementById("bastaBtn").disabled = !faltan;
+        return faltan;
+      };
+      if (tic()) bastaReloj = setInterval(() => { if (!tic()) { clearInterval(bastaReloj); playTone("strike"); renderState(latestState); } }, 500);
+    }
+    function pintarRevisionBasta(d) {
+      const caja = document.getElementById("barraBasta");
+      caja.replaceChildren();
+      if (d.game !== "basta" || !d.bastaRonda || d.bastaFin > Date.now()) return;
+      const players = d.players || {}, lista = puntosBasta(d).filter(r => r.texto);
+      if (!lista.length) { caja.textContent = "Nadie contestó."; return; }
+      lista.forEach(r => {
+        const b = crearBoton(`${players[r.key]?.name || r.key} · ${(d.bastaCats || [])[r.i]}: ${r.texto} → ${r.pts}`, "btn-mini", () => {
+          if (!d.bastaPagado) update(getRoomRef(), { [`bastaMal/${r.key}_${r.i}`]: (d.bastaMal || {})[`${r.key}_${r.i}`] ? null : true });
+        });
+        b.style.cssText = "display:block; width:100%; margin-bottom:4px; text-align:left;";
+        caja.append(b);
+      });
+      if (!d.bastaPagado) caja.append(crearBoton("🏆 Dar puntos de ¡Basta!", "btn-ok", () => window.pagarBasta()));
+    }
+    window.pagarBasta = requireHost(async () => {
+      const d = latestState, totales = {};
+      const res = await runTransaction(getRoomRef("bastaPagado"), (c) => c ? undefined : true);
+      if (!res.committed) return;
+      puntosBasta(d).forEach(r => totales[r.key] = (totales[r.key] || 0) + r.pts);
+      for (const [key, pts] of Object.entries(totales)) if (pts) await sumarPuntos(key, pts);
+    });
+    window.guardarBasta = () => {
+      const name = getPlayerName();
+      if (!name || !latestState || !(latestState.bastaFin > Date.now())) return;
+      set(getRoomRef(`bastaResp/${safeKey(name)}`), [...document.querySelectorAll("#misBastas input")].map(el => el.value.trim().slice(0, 30)));
+    };
+    window.gritarBasta = async () => {
+      if (!getPlayerName()) return alert("Abre el menú y escribe tu nombre.");
+      if (![...document.querySelectorAll("#misBastas input")].every(el => bastaValida(latestState, el.value))) return alert("Llena las 3 con la letra de la ronda.");
+      window.guardarBasta();
+      await update(getRoomRef(), { bastaFin: Date.now() });
+    };
+
+    function pintarVotos(d) {
+      const caja = document.getElementById("votacionImpostor");
+      caja.replaceChildren();
+      if (!d.impostorKey) return;
+      const players = d.players || {}, votos = d.impostorVotos || {}, yo = safeKey(getPlayerName());
+      const cuenta = {};
+      Object.values(votos).forEach(k => cuenta[k] = (cuenta[k] || 0) + 1);
+      const titulo = document.createElement("div");
+      titulo.className = "muted";
+      titulo.textContent = d.impostorRevealed ? "Resultado de la votación" : `¿Quién es el impostor? (${Object.keys(votos).length} votos)`;
+      caja.append(titulo);
+      Object.entries(players).forEach(([k, v]) => {
+        if (!d.impostorRevealed && k === yo) return;
+        const texto = d.impostorRevealed ? `${v.name || k}: ${cuenta[k] || 0} votos${k === d.impostorKey ? " 🕵️" : ""}` : `${votos[yo] === k ? "✅ " : ""}${v.name || k}`;
+        const b = crearBoton(texto, votos[yo] === k ? "btn-ok" : "", () => {
+          if (!players[yo]) return alert("Primero guarda tu nombre en el menú.");
+          set(getRoomRef(`impostorVotos/${yo}`), k);
+        });
+        b.disabled = !!d.impostorRevealed;
+        b.style.cssText = "display:block; width:100%; margin-top:5px;";
+        caja.append(b);
+      });
+    }
+
+    function pintarPodio(d) {
+      const pantalla = document.getElementById("pantallaPodio");
+      pantalla.style.display = d.podio ? "flex" : "none";
+      document.getElementById("cerrarPodioBtn").style.display = isHostUnlocked ? "" : "none";
+      const mejores = Object.entries(d.players || {}).map(([k, v]) => ({ name: v.name || k, points: v.points || 0 })).sort((a, b) => b.points - a.points).slice(0, 3);
+      document.getElementById("listaPodio").replaceChildren(...mejores.map((p, i) => {
+        const el = document.createElement("div");
+        el.className = `puesto p${i + 1}`; el.textContent = `${["🥇", "🥈", "🥉"][i]} ${p.name} · ${p.points} pts`;
+        return el;
+      }));
+    }
+    window.verPodio = requireHost((ver) => update(getRoomRef(), { podio: ver }));
+
+    function pintarQR() {
+      const campo = document.getElementById("qrLink");
+      campo.value = campo.value || localStorage.getItem("linkQR") || window.location.href;
+      document.getElementById("qrSala").textContent = currentRoom;
+      if (!window.qrcode) return;
+      try {
+        const url = new URL(campo.value);
+        url.searchParams.set("room", currentRoom); url.searchParams.set("mode", "player");
+        const qr = window.qrcode(0, "M"); qr.addData(url.toString()); qr.make();
+        document.getElementById("qrImagen").src = qr.createDataURL(5, 2);
+      } catch { document.getElementById("qrImagen").removeAttribute("src"); }
+    }
+    window.alternarQR = () => { const el = document.getElementById("qrCaja"); el.style.display = el.style.display === "none" ? "block" : "none"; pintarQR(); };
+    window.guardarLinkQR = () => { localStorage.setItem("linkQR", document.getElementById("qrLink").value.trim()); pintarQR(); };
+
+    // Que la pantalla no se apague mientras juegan
+    let candado = null;
+    async function mantenerPantalla() {
+      try { if ("wakeLock" in navigator && (!candado || candado.released)) candado = await navigator.wakeLock.request("screen"); } catch {}
+    }
+    document.addEventListener("click", mantenerPantalla);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") mantenerPantalla(); });
+
+    function renderState(data) {
+      pintarPortadas(data.game || "100");
+      pintarRondas(data);
+      pintarBasta(data);
+      pintarVotos(data);
+      pintarPodio(data);
+      const game = data.game || "100";
+      const isTeamGame = game === "100";
+      const teamA = data.teamA || "Equipo 1", teamB = data.teamB || "Equipo 2";
+      const activeTeam = data.activeTeam || "A", pot = data.pot || 0;
+
+      document.getElementById("instructionsBox").textContent = INSTRUCTIONS[game] || "";
+      const titles = { "100":"100 Dijeron", bomb:"La Bomba", impostor:"El Impostor", loteria:"Lotería", whoami:"¿Quién soy?", basta:"¡Basta!", mime:"Mímica 1:30" };
+      document.getElementById("boardGameTitle").textContent = titles[game] || "Juego";
+
+      document.getElementById("teamScoresArea").style.display = isTeamGame ? "block" : "none";
+      document.getElementById("labelTeamA").textContent = teamA; document.getElementById("labelTeamB").textContent = teamB;
+      document.getElementById("scoreA").textContent = data.scoreA ?? 0; document.getElementById("scoreB").textContent = data.scoreB ?? 0;
+      document.getElementById("boxA").classList.toggle("active-team", activeTeam === "A");
+      document.getElementById("boxB").classList.toggle("active-team", activeTeam === "B");
+      document.getElementById("activeTeamLabel").textContent = activeTeam === "A" ? teamA : teamB;
+      document.getElementById("audienceLabel").textContent = audienceText(data.audience || "both");
+      document.getElementById("potLabel").textContent = `${pot} pts`;
+
+      const players = data.players || {};
+      const entries = Object.entries(players).map(([k,v]) => ({ key:k, name:v.name||k, points:v.points||0, actuadas:v.actuadas||0 }));
+      document.getElementById("leaderboard").innerHTML = entries.length
+        ? entries.map(p=>`<div class="lb-item"><span>${esc(p.name)}${p.actuadas ? ` · 🎬 ${p.actuadas}` : ""}</span><strong>${Number(p.points) || 0}</strong></div>`).join("")
+        : `<div class="muted">Sin jugadores.</div>`;
+
+      const savedName = localStorage.getItem("myPlayerName") || "", savedTeam = localStorage.getItem("myPlayerTeam") || "";
+      if (savedName) document.getElementById("playerSummaryBadge").textContent = savedTeam ? `${savedName} · Eq ${savedTeam}` : savedName;
+      document.getElementById("playerHostQuickBtn").style.display = isHostUnlocked ? "inline-block" : "none";
+      document.getElementById("tabHostLock").textContent = isHostUnlocked ? "🔓 Conductor" : "🔒 Conductor";
+
+      const selTeam = document.getElementById("playerTeam");
+      selTeam.options[1].text = teamA; selTeam.options[2].text = teamB;
+      const buzzBtn = document.getElementById("buzzBtn");
+      buzzBtn.className = `team-buzz-btn ${(selTeam.value || "A") === "A" ? "a" : "b"}`;
+      document.getElementById("playerActiveGameLabel").textContent = titles[game];
+
+      document.getElementById("playerTeamGameArea").style.display = isTeamGame ? "block" : "none";
+      document.getElementById("playerBombArea").style.display = game === "bomb" ? "block" : "none";
+      document.getElementById("playerImpostorArea").style.display = game === "impostor" ? "block" : "none";
+      document.getElementById("playerLoteriaArea").style.display = game === "loteria" ? "block" : "none";
+      document.getElementById("playerAnswerArea").style.display = game === "whoami" ? "block" : "none";
+      document.getElementById("playerMimeArea").style.display = game === "mime" ? "block" : "none";
+      document.getElementById("playerBastaArea").style.display = game === "basta" ? "block" : "none";
+
+      const mimeGuesses = data.mimeGuesses || {}, leader = getMimeLeader(mimeGuesses, players);
+
+      if (isHostUnlocked) {
+        document.getElementById("gameSelect").value = game;
+        document.getElementById("turnSwitchBtn").style.display = isTeamGame ? "inline-block" : "none";
+        document.getElementById("hostTeamSetup").style.display = isTeamGame ? "flex" : "none";
+        document.getElementById("turnSwitchBtn").textContent = `Turno: ${activeTeam === "A" ? teamA : teamB}`;
+        document.getElementById("audienceSelect").value = data.audience || "both";
+        document.getElementById("loteriaModeSelect").value = data.loteriaMode || "classic";
+        document.getElementById("hostWhoAnswer").textContent = `Resp: ${data.whoAmIAnswer || ""}`;
+        document.getElementById("hostMimeWord").textContent = `Palabra: ${data.mimePrompt || ""}`;
+        document.getElementById("hostMimeLeader").textContent = leader.key ? `Líder: ${leader.name} (${leader.count})` : "";
+      }
+
+      const gameMap = { game100:"100", gameBomb:"bomb", gameImpostor:"impostor", gameLoteria:"loteria", gameWhoAmI:"whoami", gameBasta:"basta", gameMime:"mime" };
+      Object.entries(gameMap).forEach(([id, g]) => { document.getElementById(id).style.display = game === g ? "block" : "none"; });
+      const hostMap = { host100:"100", hostBomb:"bomb", hostImpostor:"impostor", hostLoteria:"loteria", hostWhoAmI:"whoami", hostBasta:"basta", hostMime:"mime" };
+      Object.entries(hostMap).forEach(([id, g]) => { document.getElementById(id).style.display = game === g ? (id==="host100"?"block":"flex") : "none"; });
+
+      const q = data.customQuestion || QUESTIONS[(data.qGlobalIndex ?? 0) % QUESTIONS.length];
+      document.getElementById("questionText").textContent = q.q;
+      document.getElementById("hostQuestionText").textContent = q.q;
+
+      const revealed = data.revealed || {}, grid = document.getElementById("answersGrid"), sheet = document.getElementById("hostAnswerSheet");
+      grid.innerHTML = ""; sheet.innerHTML = "";
+      q.answers.forEach((ans, idx) => {
+        const isOpen = !!revealed[idx];
+        const el = document.createElement("div");
+        el.className = `ans ${isOpen?"open-ans":"hidden-ans"}`;
+        el.innerHTML = `<span class="ans-text">${idx+1}. ${esc(ans.text)}</span><strong>${isOpen?esc(ans.pts):"??"}</strong>`;
+        grid.appendChild(el);
+        const row = document.createElement("div");
+        row.className = "host-row";
+        row.innerHTML = `<span><strong>#${idx+1}</strong> ${esc(ans.text)} <em>(${esc(ans.pts)})</em></span>`;
+        const btn = document.createElement("button");
+        btn.className = isOpen ? "btn-warn" : "btn-ok";
+        btn.textContent = isOpen ? "Ocultar" : "Revelar";
+        btn.onclick = () => revealAnswer(idx, ans.pts, !isOpen);
+        row.appendChild(btn); sheet.appendChild(row);
+      });
+
+      const strikes = data.strikes ?? 0;
+      document.getElementById("strikesBox").textContent = strikes ? "❌".repeat(Math.min(strikes,3)) : "";
+
+      const w = data.buzzerWinner, banner = document.getElementById("buzzerBanner");
+      if (w) {
+        if (game !== "loteria" || String(w.name || "").includes("LOTERÍA")) stopAutoLoteria();
+        banner.style.display = "block";
+        const teamLabel = w.team === "A" ? teamA : w.team === "B" ? teamB : "";
+        banner.textContent = isTeamGame && teamLabel ? `🚨 ¡${teamLabel}!` : `🚨 ${w.name}`;
+        buzzBtn.disabled = true;
+      } else { banner.style.display = "none"; buzzBtn.disabled = false; }
+
+      const rw = data.roundWinner;
+      document.getElementById("whoAmIStatus").textContent = rw ? `🏆 ${rw.name}` : "Abierta";
+      document.getElementById("bastaStatus").textContent = rw ? `🏆 ${rw.name}` : "Abierta";
+      document.getElementById("submitAnswerBtn").disabled = !!rw;
+
+
+      document.getElementById("bombPrompt").textContent = data.bombPrompt || BOMB_PROMPTS[0];
+      clearTimeout(bombTimerRef); clearInterval(tictacTimer);
+      const bombEnd = data.bombEndAt || 0, pulse = document.getElementById("bombPulse");
+      if (bombEnd > Date.now()) {
+        pulse.textContent = "💣 ¡BOMBA ACTIVA!";
+        if (game === "bomb") tictacTimer = setInterval(() => playTone("tictac"), 700);
+        bombTimerRef = setTimeout(() => { clearInterval(tictacTimer); pulse.textContent = "💥 ¡BOOM!"; playTone("boom"); pintarBarra(); }, bombEnd - Date.now());
+      } else pulse.textContent = bombEnd ? "💥 ¡BOOM!" : "💣 PAUSA";
+
+      const myKey = safeKey(getPlayerName()), impKey = data.impostorKey || "";
+      const impName = (players[impKey] && players[impKey].name) || impKey || "Sin asignar";
+      document.getElementById("impostorStatus").textContent = data.impostorRevealed ? `Impostor: ${impName} · ${data.impostorWord}` : `Jugadores: ${entries.length}.`;
+      const badge = document.getElementById("myRoleBadge"), secretEl = document.getElementById("mySecretWord");
+      if (!showSecret) { badge.textContent = "Oculto"; secretEl.textContent = "Toca para ver"; }
+      else if (myKey && myKey === impKey) { badge.textContent = "🕵️ IMPOSTOR"; secretEl.textContent = "No conoces la palabra"; }
+      else { badge.textContent = "✅ INOCENTE"; secretEl.textContent = data.impostorWord || ""; }
+
+      const mode = data.loteriaMode || "classic", called = Array.isArray(data.loteriaCalled) ? data.loteriaCalled : [];
+      const started = !!data.loteriaStarted, currentCard = data.loteriaCurrent || "Esperando inicio...";
+      const curNum = DECK_NUM_MAP.get(normCard(currentCard));
+      document.getElementById("boardLoteriaMode").textContent = loteriaModeText(mode);
+      document.getElementById("playerLoteriaMode").textContent = loteriaModeText(mode);
+      document.getElementById("loteriaCurrent").textContent = curNum ? `#${curNum} · ${currentCard}` : currentCard;
+      document.getElementById("loteriaHistory").textContent = `${called.length} / ${LOTERIA_DECK.length}`;
+      document.getElementById("addCardBtn").disabled = loteriaEnJuego(data);
+      document.getElementById("loteriaLockNote").textContent = loteriaEnJuego(data) ? "🔒 Tablas fijas: toca cartas cantadas." : "Cambia o añade tablas.";
+      document.getElementById("playerCalledStrip").innerHTML = called.length
+        ? called.map((c, i) => `<span class="called-chip ${i === called.length - 1 ? "latest" : ""}">#${DECK_NUM_MAP.get(normCard(c))||i+1} ${esc(shortCardName(c))}</span>`).join("")
+        : `<span class="muted">Sin cartas aún.</span>`;
+      if (started && currentCard !== lastLoteriaCard && called.length > 0) { lastLoteriaCard = currentCard; speakCard(currentCard); }
+      renderLoteriaStack(called, mode, started);
+
+      document.getElementById("whoAmIHint").textContent = data.whoAmIHint || WHO_AM_I[0].hint;
+      document.getElementById("bastaLetter").textContent = data.bastaLetter || "A";
+      document.getElementById("bastaCategory").textContent = `Categoría: ${data.bastaCategory || BASTA_CATS[0]}`;
+      document.getElementById("answerPromptLabel").textContent = game === "basta" ? `Letra "${data.bastaLetter || "A"}" (${data.bastaCategory || ""})` : "¿Quién soy?";
+
+      const actorKey = data.mimeActorKey || "", actorName = (players[actorKey] && players[actorKey].name) || "Por asignar";
+      document.getElementById("boardMimeActor").textContent = `Imitador: ${actorName}`;
+      document.getElementById("boardMimeCount").textContent = data.mimeCount ?? 0;
+      const guessEntries = Object.entries(mimeGuesses).map(([k, v]) => ({ name: (players[k] && players[k].name) || k, count: Number(v) || 0 })).sort((a,b)=>b.count-a.count);
+      document.getElementById("boardMimeGuesses").innerHTML = guessEntries.length
+        ? guessEntries.map(g => `<div class="lb-item"><span>${esc(g.name)}</span><strong>${g.count}</strong></div>`).join("") : "";
+      const pMimeWord = document.getElementById("playerMimeWord"), pMimeHint = document.getElementById("playerMimeHint");
+      if (myKey && myKey === actorKey) { pMimeWord.textContent = data.mimePrompt || MIME_PROMPTS[0]; pMimeHint.textContent = "¡Actúa sin hablar!"; }
+      else { pMimeWord.textContent = `Imitando: ${actorName}`; pMimeHint.textContent = "Adivina en voz alta."; }
+      clearInterval(mimeInterval);
+      const mimeEnd = data.mimeEndAt || 0;
+      if (mimeEnd > Date.now()) {
+        mimeInterval = setInterval(() => {
+          const left = Math.max(0, Math.ceil((mimeEnd - Date.now()) / 1000));
+          document.getElementById("mimeTimer").textContent = left;
+          if (left > 0 && left <= 5) playTone("tick");
+          if (left <= 0) { clearInterval(mimeInterval); playTone("boom"); }
+        }, 1000);
+      } else document.getElementById("mimeTimer").textContent = "90";
+      pintarBarra();
+    }
+
+    function refrescarBarra() { if (latestState) pintarBarra(); }
+    function stopAutoLoteria() { autoLoteriaActive = false; if (autoLoteriaTimer) { clearTimeout(autoLoteriaTimer); autoLoteriaTimer = null; } const btn = document.getElementById("autoDrawBtn"); if (btn) btn.textContent = "⏱️ Auto"; }
+    function scheduleAutoLoteria() {
+      if (!autoLoteriaActive) return;
+      if (autoLoteriaTimer) clearTimeout(autoLoteriaTimer);
+      const secs = Math.max(2, Math.min(15, Number(document.getElementById("autoSecondsInput").value) || 4));
+      autoLoteriaTimer = setTimeout(async () => { if (!autoLoteriaActive) return; const ok = await window.drawLoteriaCard(); if (ok && autoLoteriaActive) scheduleAutoLoteria(); }, secs * 1000);
+    }
+
+    function requireHost(fn) { return (...a) => { if (!isHostUnlocked && !openHostAuth()) return; return fn(...a); }; }
+    window.changeGame = requireHost((game) => { stopAutoLoteria(); update(getRoomRef(), { game, buzzerWinner: null, roundWinner: null }); });
+    function preguntaNueva(aud) {
+      const todas = poolByAudience(aud).map(q => QUESTIONS.indexOf(q));
+      let usadas = (latestState && latestState.qUsadas) || [];
+      let libres = todas.filter(i => !usadas.includes(i));
+      if (!libres.length) { usadas = usadas.filter(i => !todas.includes(i)); libres = todas.filter(i => i !== latestState.qGlobalIndex); }
+      const i = libres[Math.floor(Math.random() * libres.length)];
+      return { qGlobalIndex: i, qUsadas: [...usadas, i] };
+    }
+    window.changeAudience = requireHost((audience) => { update(getRoomRef(), { audience, ...preguntaNueva(audience), customQuestion: null, revealed:{}, strikes:0, pot:0, rondaCerrada:false, buzzerWinner:null }); });
+    window.swapTurn = requireHost(() => { const cur = (latestState && latestState.activeTeam) || "A"; update(getRoomRef(), { activeTeam: cur==="A"?"B":"A", buzzerWinner:null }); });
+    window.saveTeamNames = requireHost(() => { update(getRoomRef(), { teamA:(document.getElementById("editTeamA").value||"Equipo 1").trim(), teamB:(document.getElementById("editTeamB").value||"Equipo 2").trim() }); });
+    function revealAnswer(idx, pts, open) { if (!isHostUnlocked && !openHostAuth()) return; const curPot = (latestState && latestState.pot) || 0; update(getRoomRef(), { [`revealed/${idx}`]:open, pot: latestState && latestState.rondaCerrada ? 0 : open?curPot+pts:Math.max(0,curPot-pts) }); }
+    // Gana la partida el primer equipo con 3 rondas (de 5)
+    function ganarRonda(equipo, cambios) {
+      const d = latestState || {}, pot = d.pot || 0;
+      if (!pot || d.campeon) return;
+      const k = equipo === "A" ? "scoreA" : "scoreB", r = equipo === "A" ? "rondasA" : "rondasB";
+      const rondas = (d[r] || 0) + 1;
+      update(getRoomRef(), { [k]: (d[k] || 0) + pot, [r]: rondas, campeon: rondas >= 3 ? equipo : "", pot: 0, rondaCerrada: true, buzzerWinner: null, ...cambios });
+    }
+    window.awardPotToActive = requireHost(() => ganarRonda((latestState && latestState.activeTeam) || "A"));
+    window.stealPot = requireHost(() => { const t = ((latestState && latestState.activeTeam) || "A") === "A" ? "B" : "A"; ganarRonda(t, { activeTeam: t }); });
+    window.addStrike = requireHost(()=>update(getRoomRef(),{strikes:((latestState&&latestState.strikes)||0)+1}));
+    window.clearStrikes = requireHost(()=>update(getRoomRef(),{strikes:0}));
+    window.resetScores = requireHost(()=>update(getRoomRef(),{scoreA:0,scoreB:0,rondasA:0,rondasB:0,campeon:"",rondaCerrada:false,revealed:{},pot:0,strikes:0,buzzerWinner:null}));
+
+    window.randomQuestion = requireHost(async () => {
+      const aud = (latestState && latestState.audience) || "both";
+      const aiQ = await callAI("100", { audience: aud });
+      if (aiQ && aiQ.q && Array.isArray(aiQ.answers) && aiQ.answers.length) { return update(getRoomRef(), { customQuestion: aiQ, revealed:{}, strikes:0, pot:0, rondaCerrada:false, buzzerWinner:null }); }
+      const nueva = preguntaNueva(aud);
+      update(getRoomRef(), { ...nueva, customQuestion: null, revealed:{}, strikes:0, pot:0, rondaCerrada:false, buzzerWinner:null });
+    });
+
+    window.resetBuzz = requireHost(()=>update(getRoomRef(),{buzzerWinner:null}));
+    window.startRandomBomb = requireHost(() => { const secs = Math.floor(Math.random() * 76) + 15; update(getRoomRef(), { bombEndAt: Date.now() + secs * 1000, buzzerWinner: null }); });
+    window.stopBomb = requireHost(()=>update(getRoomRef(),{bombEndAt:0}));
+    window.detonateNow = requireHost(()=>{ update(getRoomRef(),{bombEndAt:Date.now()}); });
+    window.randomBombPrompt = requireHost(()=>update(getRoomRef(),{bombPrompt:BOMB_PROMPTS[Math.floor(Math.random()*BOMB_PROMPTS.length)]}));
+    window.awardWinnerByKey = requireHost((key, pts) => { const cur = (latestState && latestState.players && latestState.players[key] && latestState.players[key].points) || 0; update(getRoomRef(`players/${key}`), { points: cur + pts }); });
+
+    window.startImpostorRound = requireHost(() => { const keys=Object.keys((latestState&&latestState.players)||{}); if(keys.length<2) return alert("Necesitas al menos 2 jugadores."); showSecret=false; update(getRoomRef(),{impostorKey:keys[Math.floor(Math.random()*keys.length)],impostorWord:IMPOSTOR_WORDS[Math.floor(Math.random()*IMPOSTOR_WORDS.length)],impostorRevealed:false,impostorPremiado:false,impostorVotos:null,buzzerWinner:null}); });
+    window.revealImpostor = requireHost(() => { update(getRoomRef(),{impostorRevealed:true}); });
+    window.awardImpostorWin = requireHost(() => { const impKey=latestState&&latestState.impostorKey; if(!impKey||latestState.impostorPremiado) return; const cur=(latestState.players&&latestState.players[impKey]&&latestState.players[impKey].points)||0; update(getRoomRef(`players/${impKey}`),{points:cur+50}); update(getRoomRef(),{impostorRevealed:true,impostorPremiado:true}); });
+    window.awardInnocentsWin = requireHost(() => { if(latestState&&latestState.impostorPremiado) return; const players=(latestState&&latestState.players)||{}, impKey=latestState&&latestState.impostorKey; const updates={impostorRevealed:true,impostorPremiado:true}; Object.entries(players).forEach(([k,v])=>{if(k!==impKey) updates[`players/${k}/points`]=(v.points||0)+25;}); update(getRoomRef(),updates); });
+
+    window.changeLoteriaMode = requireHost((loteriaMode) => update(getRoomRef(), { loteriaMode }));
+    window.startLoteriaGame = requireHost(() => { stopAutoLoteria(); const deck = shuffleArray(LOTERIA_DECK); lastLoteriaCard = ""; update(getRoomRef(), { loteriaStarted:true, loteriaShuffledDeck:deck, loteriaCalled:[deck[0]], loteriaCurrent:deck[0], buzzerWinner:null }); });
+    window.drawLoteriaCard = requireHost(async () => {
+      const deck = (latestState && latestState.loteriaShuffledDeck) || shuffleArray(LOTERIA_DECK);
+      const called = Array.isArray(latestState && latestState.loteriaCalled) ? [...latestState.loteriaCalled] : [];
+      const calledNorm = new Set(called.map(normCard));
+      const rem = deck.filter(c => !calledNorm.has(normCard(c)));
+      if (!rem.length) { stopAutoLoteria(); alert("Ya salieron todas las cartas."); return false; }
+      const next = rem[0]; called.push(next); playTone("reveal");
+      await update(getRoomRef(), { loteriaStarted:true, loteriaCalled:called, loteriaCurrent:next });
+      return true;
+    });
+    window.toggleAutoLoteria = requireHost(async () => {
+      if (autoLoteriaActive) { stopAutoLoteria(); refrescarBarra(); return; }
+      autoLoteriaActive = true; document.getElementById("autoDrawBtn").textContent = "⏹️"; refrescarBarra();
+      if (!latestState || !latestState.loteriaStarted) window.startLoteriaGame(); else await window.drawLoteriaCard();
+      scheduleAutoLoteria();
+    });
+    window.resetLoteriaDeck = requireHost(() => { stopAutoLoteria(); lastLoteriaCard = ""; playerCards = playerCards.map(c => ({ ...c, marked: new Set() })); savePlayerCards(); update(getRoomRef(), { loteriaStarted:false, loteriaShuffledDeck:shuffleArray(LOTERIA_DECK), loteriaCalled:[], loteriaCurrent:"Listo para iniciar", buzzerWinner:null }); });
+
+    window.randomWhoAmI = requireHost(async () => { const ai = await callAI("whoami"); const item = (ai && ai.hint && ai.answer) ? ai : WHO_AM_I[Math.floor(Math.random()*WHO_AM_I.length)]; update(getRoomRef(), { whoAmIHint: item.hint, whoAmIAnswer: String(item.answer).toLowerCase(), roundWinner: null }); });
+    window.randomBasta = requireHost(async () => {
+      const ai = await callAI("basta");
+      const letter = (ai && ai.letter) ? String(ai.letter)[0].toUpperCase() : BASTA_LETTERS[Math.floor(Math.random()*BASTA_LETTERS.length)];
+      const cats = shuffleArray(BASTA_CATS).slice(0, 3);
+      update(getRoomRef(), { bastaLetter: letter, bastaCategory: cats.join(" · "), bastaCats: cats, bastaRonda: Date.now(), bastaFin: Date.now() + 60000, bastaResp: null, bastaMal: null, bastaPagado: false, roundWinner: null });
+    });
+    window.terminarBasta = requireHost(() => update(getRoomRef(), { bastaFin: Date.now() }));
+    window.startMimeRound = requireHost(() => { if (!latestState.mimeActorKey) return alert("Elige quién va a actuar."); update(getRoomRef(), { mimeEndAt: Date.now() + 90000, mimeCount: 0, mimeGuesses: {} }); });
+    window.awardBestMime = requireHost(() => {
+      const players = latestState.players || {}, mejores = mejoresActores(players);
+      if (!mejores.length || !confirm("¿Terminar la mímica y dar el premio de actuación?")) return;
+      const updates = { mimeEndAt: 0, mimeActorKey: "" };
+      Object.keys(players).forEach(k => updates[`players/${k}/actuadas`] = 0);
+      mejores.forEach(m => updates[`players/${m.key}/points`] = (players[m.key].points || 0) + 15);
+      update(getRoomRef(), updates);
+    });
+
+    window.submitRoundAnswer = async () => {
+      const name = getPlayerName(); if (!name) return alert("Abre el menú y escribe tu nombre.");
+      const rawAns = (document.getElementById("answerInput").value || "").trim().toLowerCase(); if (!rawAns) return alert("Escribe una respuesta.");
+      const game = (latestState && latestState.game) || "whoami";
+      let valid = false;
+      if (game === "whoami") { const expected = String((latestState && latestState.whoAmIAnswer) || "").toLowerCase().trim(); valid = !!expected && normCard(rawAns).includes(normCard(expected)); }
+      else { const letter = String((latestState && latestState.bastaLetter) || "").toLowerCase(); valid = !!letter && rawAns.startsWith(letter) && rawAns.length >= 2; }
+      if (!valid) { playTone("strike"); document.getElementById("answerFeedback").textContent = "❌ No válida."; return; }
+      const key = safeKey(name);
+      const res = await runTransaction(getRoomRef("roundWinner"), cur => cur ? undefined : { key, name, answer: rawAns, ts: Date.now() });
+      if (res.committed) { document.getElementById("answerFeedback").textContent = "🏆 ¡Ganaste!"; document.getElementById("answerInput").value = ""; }
+      else { playTone("strike"); document.getElementById("answerFeedback").textContent = "Ya ganó alguien."; }
+    };
+
+    window.toggleSecretWord = () => { showSecret = !showSecret; if (latestState) renderState(latestState); };
+    window.sendBuzz = async () => { const name = getPlayerName(), team = document.getElementById("playerTeam").value || localStorage.getItem("myPlayerTeam") || ""; if (!name) return alert("Abre el menú y escribe tu nombre."); if ((latestState && latestState.game) === "100" && !team) return alert("Elige equipo."); playTone("send"); await runTransaction(getRoomRef("buzzerWinner"), c => c ? undefined : { key: safeKey(name), name, team, ts: Date.now() }); };
+    window.shoutLoteria = async () => { const mode = (latestState && latestState.loteriaMode) || "classic", started = !!(latestState && latestState.loteriaStarted); if (!started || !playerCards.some(c => checkLoteriaWin(c, mode))) { playTone("strike"); return alert("Aún no completas el modo."); } const name = getPlayerName(); if (!name) return alert("Abre el menú y escribe tu nombre."); stopAutoLoteria(); await runTransaction(getRoomRef("buzzerWinner"), c => c ? undefined : { key: safeKey(name), name: `¡LOTERÍA! ${name}`, team: "", ts: Date.now() }); };
+    window.copyPlayerLink = async () => { const url=new URL(window.location.href); url.searchParams.set("room",currentRoom); url.searchParams.set("mode","player"); try{await navigator.clipboard.writeText(url.toString());}catch{} };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("room")) document.getElementById("roomInput").value = params.get("room").toUpperCase();
+    if (params.get("mode") === "player") setMode("player");
+    connectRoom();
+  </script>
+</body>
+</html>
