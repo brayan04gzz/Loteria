@@ -514,6 +514,8 @@
           <button onclick="cerrarMenu(); setMode('player')">📱 Jugador</button>
           <button onclick="cerrarMenu(); setMode('board')">📺 Proyección</button>
         </div>
+        <button class="grande btn-danger" onclick="nuevaNoche()">🌙 Nueva noche</button>
+        <p class="muted" style="text-align:center;">Pone los puntos en 0 y limpia historial, lotería y rondas. Los jugadores se quedan con su nombre y equipo.</p>
         <h3>🎮 Elegir juego</h3>
         <div id="menuJuegos" class="juegos-menu"></div>
         <h3 id="menuConectadosTitulo">👥 Conectados: 0</h3>
@@ -839,7 +841,7 @@
         <button id="autoDrawBtn" class="btn-warn" onclick="toggleAutoLoteria()">⏱️ Automático</button>
         <button class="btn-danger" onclick="resetLoteriaDeck()">🔄 Nueva partida</button>
         <div class="muted" style="flex:1 1 100%;">Automático inicia la ronda y canta solo en un toque. La victoria se registra sola al completar el modo.</div>
-        <button class="btn-mini" onclick="reiniciarRondasLoteria()">Reiniciar rondas ganadas</button>
+        <button class="btn-mini btn-danger" onclick="limpiarHistorialLoteria()">🧹 Limpiar historial de lotería</button>
         <div id="hostCalledStrip" class="called-strip" style="flex:1 1 100%;" aria-label="Cartas salidas"></div>
         <div id="hostLoteriaGanadores" class="loteria-ganadores" style="flex:1 1 100%;"></div>
       </div>
@@ -896,7 +898,7 @@
         var c = document.getElementById("connText"); if (c) c.textContent = "Cargando…";
         var q = document.getElementById("queHago"); if (q) q.textContent = "⏳ Cargando el juego, espera un segundo…";
       };
-      var nombres = "abrirEntrada abrirMenu addLoteriaCard addStrike ajustarTiempoHost alternarQR aplicarTiempoHost aplicarTiempoJuego awardBestMime awardPotToActive borrarHistorial cambiarFicha cambiarPin cambiarSala cerrarEntrada cerrarSesionConductor changeAudience changeCardCols changeGame changeLoteriaMode clearStrikes connectRoom copyPlayerLink cycleCompactCards detonateNow drawLoteriaCard elegirCelularBomba elegirEquipo elegirLoteria entrarJuego gritarBasta guardarLinkQR lockHost minimizarBarra pagarBasta ponerVolumen probarSonido randomBasta randomBombPrompt randomQuestion randomWhoAmI registerPlayer reiniciarRondasLoteria removeLoteriaCard repetirCarta replaceCard resetBuzz resetLoteriaDeck resetScores revealImpostor revisarRespuesta saltarPalabra saveTeamNames sendBuzz serConductor setMode shoutLoteria soyConductor startImpostorRound startLoteriaGame startMimeRound startRandomBomb stealPot stopBomb submitRoundAnswer swapTurn terminarBasta toggleAutoLoteria toggleDetonateBtn toggleIndividualBoard toggleInstructions toggleSecretWord toggleSound toggleVoice verPodio verReglas cerrarPodio".split(" ");
+      var nombres = "abrirEntrada abrirMenu addLoteriaCard addStrike ajustarTiempoHost alternarQR aplicarTiempoHost aplicarTiempoJuego awardBestMime awardPotToActive borrarHistorial cambiarFicha limpiarHistorialLoteria nuevaNoche cambiarPin cambiarSala cerrarEntrada cerrarSesionConductor changeAudience changeCardCols changeGame changeLoteriaMode clearStrikes connectRoom copyPlayerLink cycleCompactCards detonateNow drawLoteriaCard elegirCelularBomba elegirEquipo elegirLoteria entrarJuego gritarBasta guardarLinkQR lockHost minimizarBarra pagarBasta ponerVolumen probarSonido randomBasta randomBombPrompt randomQuestion randomWhoAmI registerPlayer reiniciarRondasLoteria removeLoteriaCard repetirCarta replaceCard resetBuzz resetLoteriaDeck resetScores revealImpostor revisarRespuesta saltarPalabra saveTeamNames sendBuzz serConductor setMode shoutLoteria soyConductor startImpostorRound startLoteriaGame startMimeRound startRandomBomb stealPot stopBomb submitRoundAnswer swapTurn terminarBasta toggleAutoLoteria toggleDetonateBtn toggleIndividualBoard toggleInstructions toggleSecretWord toggleSound toggleVoice verPodio verReglas cerrarPodio".split(" ");
       nombres.forEach(function (n) { if (!window[n]) window[n] = aviso; });
       window.cerrarAnuncio = function (ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
@@ -959,7 +961,8 @@
       serverTimestamp = () => Date.now();
     }
 
-    const HOST_PIN = "1234";
+    const HOST_PIN = "0009";
+    const PIN_VERSION = 1; // salas viejas con el PIN anterior migran a este una sola vez
     const firebaseConfig = {
       apiKey: "AIzaSyDkX-75qjxD31Ittdua66_UbHY6GZeVvOQ",
       authDomain: "noche-de-juegos-3c53d.firebaseapp.com",
@@ -1478,6 +1481,7 @@
     };
     function sonidosPorCambios(a, b) {
       if (!a) return;
+      if ((b.nocheId || 0) !== (a.nocheId || 0)) { window.cerrarAnuncio(); return; } // Nueva noche: nada viejo suena ni se anuncia
       const cambio = (k) => JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null);
       if (b.podio && !a.podio) { lanzarConfeti(); playTone("loteria"); return; } // podio: una sola secuencia
       if (cambio("game")) { playTone("turno"); return; } // nada del juego anterior suena ni anuncia en el nuevo
@@ -1980,6 +1984,15 @@
       if (latestState) renderState(latestState);
     };
 
+    let migracionPinSala = "";
+    function migrarPinSiHaceFalta(data) {
+      if (!data || Number(data.pinVersion) >= PIN_VERSION) return;
+      if (migracionPinSala === currentRoom) return; // una sola vez por sala en este celular
+      migracionPinSala = currentRoom;
+      // El PIN viejo guardado deja de valer: pinActual() ya devuelve el nuevo
+      // aunque esta escritura tarde; aquí solo queda guardado para todos.
+      update(getRoomRef(), { pin: HOST_PIN, pinVersion: PIN_VERSION }).catch(() => {});
+    }
     window.connectRoom = () => {
       soltarPresencia();
       const val = (document.getElementById("roomInput").value || "FAM4").trim().toUpperCase();
@@ -1999,7 +2012,7 @@
           set(getRoomRef(), {
             game: "100", audience: "both", teamA: "Equipo 1", teamB: "Equipo 2", activeTeam: "A",
             scoreA: 0, scoreB: 0, pot: 0, qGlobalIndex: 0, strikes: 0, strikesA: 0, strikesB: 0, revealed: {},
-            bombSecs: 90, loteriaAutoSecs: 4, bastaSecs: 150, mimeSecs: 90, loteriaGanadores: {},
+            bombSecs: 90, loteriaAutoSecs: 4, bastaSecs: 150, mimeSecs: 90, loteriaGanadores: {}, pin: HOST_PIN, pinVersion: PIN_VERSION, nocheId: Date.now(),
             buzzerWinner: null, roundWinner: null, loteriaGanadorRonda: null, loteriaRondaId: 0, whoAmIRondaId: Date.now(), whoAmIGanadores: {}, bombEndAt: 0, bombPrompt: BOMB_PROMPTS[0], bombCelularKey: "", bombCelularName: "", bombCastigada: 0, bombCastigoInfo: null,
             impostorWord: IMPOSTOR_WORDS[0], impostorKey: "", impostorRevealed: false,
             loteriaMode: "classic", loteriaStarted: false, loteriaShuffledDeck: shuffleArray(LOTERIA_DECK),
@@ -2010,6 +2023,7 @@
           });
           return;
         }
+        migrarPinSiHaceFalta(data);
         usarBaraja(data.loteriaTipo);
         const anterior = latestState;
         revisarPartidaNueva(data);
@@ -2036,7 +2050,7 @@
     function castigosPendientes(d) {
       const lista = [];
       if ((d.game || "100") === "bomb" && d.bombEndAt && d.bombEndAt <= Date.now() && d.bombCastigada !== d.bombEndAt) {
-        Object.entries(d.players || {}).forEach(([k, v]) => {
+        jugadoresVisibles(d).forEach(([k, v]) => {
           [5, 10, 25].forEach(pts => lista.push(crearBoton(`💥 −${pts} ${v.name || k}`, "btn-danger", () => castigarBomba(k, pts, d.bombEndAt))));
         });
       }
@@ -2090,7 +2104,7 @@
       const select = document.createElement("select");
       select.style.width = "100%";
       select.add(new Option("🎭 ¿Quién va a actuar?", ""));
-      Object.entries(players).forEach(([k, v]) => select.add(new Option(v.name || k, k)));
+      jugadoresVisibles(d).forEach(([k, v]) => select.add(new Option(v.name || k, k)));
       select.value = players[actor] ? actor : "";
       select.onchange = () => window.elegirActor(select.value);
       caja.append(select);
@@ -2098,7 +2112,7 @@
       const palabra = document.createElement("div");
       palabra.className = "secret-word"; palabra.textContent = `🤫 ${d.mimePrompt || ""}`;
       caja.append(palabra);
-      Object.entries(players).filter(([k]) => k !== actor).forEach(([k, v]) => {
+      jugadoresVisibles(d).filter(([k]) => k !== actor).forEach(([k, v]) => {
         const fila = document.createElement("div");
         fila.className = "host-row"; fila.style.marginBottom = "4px";
         const info = document.createElement("span");
@@ -2184,7 +2198,21 @@
         : `<div class="muted" style="text-align:center;">Todavía nadie gana una ronda. Este tablero es solo de lotería y no se mezcla con el podio general.</div>`);
       ["playerLoteriaGanadores", "boardLoteriaGanadores", "hostLoteriaGanadores"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
     }
-    window.reiniciarRondasLoteria = requireHost(() => { if (confirm("¿Reiniciar el tablero de rondas ganadas de lotería?")) update(getRoomRef(), { loteriaGanadores: {} }); });
+    // Limpia SOLO lotería: tablero de rondas ganadas y sus entradas en el
+    // historial de la noche. No toca puntos generales ni otros juegos.
+    window.limpiarHistorialLoteria = requireHost(async () => {
+      if (!confirm("¿Limpiar el historial de ganadores de la lotería? Se borra el tablero de rondas ganadas y las victorias de lotería del historial. Los puntos generales no se tocan.")) return;
+      await runTransaction(getRoomRef(), (cur) => {
+        if (!cur) return undefined;
+        cur.loteriaGanadores = {};
+        if (cur.historial) Object.keys(cur.historial).forEach(k => {
+          if (/loter/i.test(String((cur.historial[k] || {}).texto || ""))) delete cur.historial[k];
+        });
+        return cur;
+      });
+      playTone("ocultar");
+    });
+    window.reiniciarRondasLoteria = window.limpiarHistorialLoteria;
 
     function pintarBarra() {
       const d = latestState, barra = document.getElementById("barraPresentador");
@@ -2235,6 +2263,7 @@
           add(`${tipoLoteria === "clasica" ? "✅ " : ""}🇲🇽 Clásica`, "", () => window.elegirLoteria("clasica"));
           add(`${tipoLoteria === "navidad" ? "✅ " : ""}🎄 Navidad`, "btn-danger", () => window.elegirLoteria("navidad"));
         }
+        add("🧹 Limpiar historial de lotería", "btn-mini", () => window.limpiarHistorialLoteria());
       } else if (game === "bomb") {
         add("💣 Iniciar", "btn-warn", () => window.startRandomBomb());
         add("🎲 Tema", "btn-primary", () => window.randomBombPrompt());
@@ -2243,7 +2272,7 @@
         etiquetaCel.style.cssText = "flex:1 1 100%; font-weight:900;";
         etiquetaCel.textContent = d.bombCelularKey ? `📱 La bomba sale en el celular de ${d.bombCelularName || d.bombCelularKey}. Toca otro nombre para moverla:` : "📱 Elige en qué celular sale la bomba:";
         acciones.push(etiquetaCel);
-        Object.entries(d.players || {}).forEach(([k, v]) => add(`${d.bombCelularKey === k ? "✅ " : "📱 "}${v.name || k}`, d.bombCelularKey === k ? "btn-ok btn-mini" : "btn-mini", () => window.elegirCelularBomba(k)));
+        jugadoresVisibles(d).forEach(([k, v]) => add(`${d.bombCelularKey === k ? "✅ " : "📱 "}${v.name || k}`, d.bombCelularKey === k ? "btn-ok btn-mini" : "btn-mini", () => window.elegirCelularBomba(k)));
       } else if (game === "impostor") {
         add("🕵️ Repartir", "btn-primary", () => window.startImpostorRound());
         if (d.impostorKey && !d.impostorRevealed) add(`🔍 Revelar resultado (${Object.keys(d.impostorVotos || {}).length}/${(d.impostorJugadores || []).length} votos)`, "btn-warn", () => window.revealImpostor());
@@ -2511,7 +2540,7 @@
       const cuantos = Object.keys(terminados).length;
       const velocidad = bastaVelocidadDe(cuantos);
       const restante = bastaRestanteMs(d, ahora);
-      const jugadores = Object.keys(d.players || {});
+      const jugadores = jugadoresVisibles(d).map(([k]) => k);
       const todos = jugadores.length > 0 && jugadores.every(k => terminados[k]);
       await update(getRoomRef(), todos || restante <= 0
         ? { bastaVelocidad: velocidad, bastaRestanteMs: 0, bastaAncla: ahora, bastaFin: ahora }
@@ -2548,7 +2577,7 @@
       const pantalla = document.getElementById("pantallaPodio");
       if (!d.podio) podioCerradoLocal = false;
       pantalla.style.display = d.podio && !podioCerradoLocal ? "flex" : "none";
-      const mejores = Object.entries(d.players || {}).map(([k, v]) => ({ name: v.name || k, points: v.points || 0 })).sort((a, b) => b.points - a.points).slice(0, 3);
+      const mejores = jugadoresVisibles(d).map(([k, v]) => ({ name: v.name || k, points: v.points || 0 })).sort((a, b) => b.points - a.points).slice(0, 3);
       document.getElementById("listaPodio").replaceChildren(...mejores.map((p, i) => {
         const el = document.createElement("div");
         el.className = `puesto p${i + 1}`; el.textContent = `${["🥇", "🥈", "🥉"][i]} ${p.name} · ${p.points} pts`;
@@ -2579,13 +2608,30 @@
     window.alternarQR = () => { const el = document.getElementById("qrCaja"); el.style.display = el.style.display === "none" ? "block" : "none"; pintarQR(); };
     window.guardarLinkQR = () => { localStorage.setItem("linkQR", document.getElementById("qrLink").value.trim()); pintarQR(); };
 
-    // Que la pantalla no se apague mientras juegan
-    let candado = null;
+    // Que la pantalla no se apague mientras juegan (jugador, conductor y
+    // proyección): se pide tras el primer toque y al volver a la pestaña,
+    // se suelta al ocultarla. Si el navegador no lo soporta, silencio.
+    let candado = null, candadoPidiendo = false;
     async function mantenerPantalla() {
-      try { if ("wakeLock" in navigator && (!candado || candado.released)) candado = await navigator.wakeLock.request("screen"); } catch {}
+      try {
+        if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+        if (candado && !candado.released) return;
+        if (candadoPidiendo) return;
+        candadoPidiendo = true;
+        candado = await navigator.wakeLock.request("screen");
+        candado.addEventListener("release", () => { candado = null; });
+      } catch {} finally { candadoPidiendo = false; }
     }
+    async function soltarPantalla() {
+      try { if (candado && !candado.released) await candado.release(); } catch {}
+      candado = null;
+    }
+    document.addEventListener("pointerdown", mantenerPantalla);
     document.addEventListener("click", mantenerPantalla);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") mantenerPantalla(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") mantenerPantalla();
+      else soltarPantalla();
+    });
 
     // ===== JUGADORES, ENTRADA, REGLAS, ANUNCIOS =====
     let adminJugadores = false, equipoElegido = "", estabaDentro = false, entradaManual = false;
@@ -2636,10 +2682,33 @@
         if (!presenciaTimer) presenciaTimer = setInterval(() => { const d = datosPresencia(); if (presenciaRef && d) { presenciaEscritaEn = Date.now(); update(presenciaRef, { conectado: true, ts: Date.now(), rol: d.rol, name: d.name, team: d.team }); } }, 25000);
       } catch {}
     }
+    window.addEventListener("pagehide", () => {
+      try { if (presenciaRef) update(presenciaRef, { conectado: false, salioEn: Date.now() }); } catch {}
+    });
+    window.addEventListener("pageshow", () => { presenciaFirma = ""; marcarPresencia(); });
     function soltarPresencia() {
       try { if (presenciaRef) { onDisconnect(presenciaRef).cancel(); update(presenciaRef, { conectado: false, salioEn: Date.now() }); } } catch {}
       presenciaRef = null; presenciaSala = ""; presenciaFirma = ""; presenciaEscritaEn = 0;
     }
+    // ¿Este jugador se ve en las listas del juego? Salir no borra su registro
+    // ni sus puntos: solo se oculta mientras no está conectado y reaparece
+    // al volver (mismo nombre = misma clave, sin duplicarse).
+    // Gracia: 15 s tras salir (recargas y parpadeos de conexión no lo sacan
+    // de la lista) y jugadores viejos sin ningún registro de presencia se
+    // siguen viendo hasta que entren una vez con esta versión.
+    const GRACIA_SALIDA_MS = 15000, PRESENCIA_FRESCA_MS = 90000;
+    function jugadorVisible(d, key, v, ahora = Date.now()) {
+      if (key === safeKey(getPlayerName())) return true; // yo, aunque mi presencia aún no llegue
+      const nombre = safeKey((v && v.name) || key);
+      const registros = Object.values((d && d.presencia) || {}).filter(x => x && x.name && safeKey(x.name) === nombre);
+      if (!registros.length) return true; // jugador de antes, sin presencia: no romper la partida
+      // Si su última señal fue salir, manda esa: un dispositivo viejo que
+      // quedó "conectado" no lo mantiene en la lista tras salir del actual.
+      const ultimaSalida = Math.max(0, ...registros.map(x => Number(x.salioEn) || 0));
+      if (registros.some(x => x.conectado && (Number(x.ts) || 0) >= ultimaSalida && (!x.ts || ahora - Number(x.ts) < PRESENCIA_FRESCA_MS))) return true;
+      return ultimaSalida > 0 && ahora - ultimaSalida < GRACIA_SALIDA_MS;
+    }
+    const jugadoresVisibles = (d) => Object.entries((d && d.players) || {}).filter(([k, v]) => jugadorVisible(d, k, v));
     // Lista para el conductor: une presencia real con jugadores registrados.
     function listaConectados(d) {
       const porNombre = new Map();
@@ -2679,13 +2748,13 @@
       const nombreEquipo = team === "A" ? ((d && d.teamA) || "Equipo 1") : team === "B" ? ((d && d.teamB) || "Equipo 2") : "sin equipo";
       el.textContent = `${isHostUnlocked ? "🎛️ Eres el conductor" : "📱 Eres jugador"} · Sala ${currentRoom} · ${name} · ${nombreEquipo}`;
     }
-    const pinActual = () => String((latestState && latestState.pin) || HOST_PIN);
+    const pinActual = () => (latestState && Number(latestState.pinVersion) >= PIN_VERSION && latestState.pin) ? String(latestState.pin) : HOST_PIN;
     window.cambiarPin = () => {
       if (!isHostUnlocked) return;
       const nuevo = prompt("Nuevo PIN (4 números o más):");
       if (nuevo === null) return;
       if (!/^\d{4,8}$/.test(nuevo)) return alert("Usa de 4 a 8 números.");
-      update(getRoomRef(), { pin: nuevo }); alert("PIN cambiado.");
+      update(getRoomRef(), { pin: nuevo, pinVersion: PIN_VERSION }); alert("PIN cambiado.");
     };
 
     window.verJugadores = () => window.abrirMenu();
@@ -2695,14 +2764,19 @@
       const lista = Object.entries(d.players || {});
       caja.replaceChildren(...lista.map(([k, v]) => {
         const fila = document.createElement("div"); fila.className = "host-row";
-        const nombre = document.createElement("strong"); nombre.textContent = v.name || k;
+        const nombre = document.createElement("strong"); nombre.textContent = `${jugadorVisible(d, k, v) ? "🟢" : "⚪"} ${v.name || k}`;
         const equipo = document.createElement("select");
         equipo.add(new Option("Sin equipo", "")); equipo.add(new Option(d.teamA || "Equipo 1", "A")); equipo.add(new Option(d.teamB || "Equipo 2", "B"));
         equipo.value = v.team || "";
         equipo.onchange = () => { equipo.blur(); set(getRoomRef(`players/${k}/team`), equipo.value); };
         const pts = document.createElement("input"); pts.type = "number"; pts.value = v.points || 0;
         pts.onchange = () => { const n = Number(pts.value) || 0; pts.blur(); set(getRoomRef(`players/${k}/points`), n); };
-        const fuera = crearBoton("✖ Expulsar", "btn-danger btn-mini", () => { if (isHostUnlocked && confirm(`¿Sacar a ${v.name || k}?`)) set(getRoomRef(`players/${k}`), null); });
+        const fuera = crearBoton("✖ Expulsar", "btn-danger btn-mini", () => {
+          if (!isHostUnlocked || !confirm(`¿Sacar a ${v.name || k}? Se borra su registro y sus puntos.`)) return;
+          const u = { [`players/${k}`]: null };
+          Object.entries((latestState && latestState.presencia) || {}).forEach(([dev, x]) => { if (x && x.name && safeKey(x.name) === safeKey(v.name || k)) u[`presencia/${dev}`] = null; });
+          update(getRoomRef(), u);
+        });
         fila.append(nombre, equipo, pts, fuera); return fila;
       }));
       if (!lista.length) caja.textContent = "No hay jugadores.";
@@ -2894,6 +2968,43 @@
     window.abrirMenu = () => { document.getElementById("pantallaMenu").style.display = "block"; document.getElementById("volEfectos").value = volumen("volEfectos"); document.getElementById("volVoz").value = volumen("volVoz"); pintarMenu(latestState); };
     window.cerrarMenu = () => { document.getElementById("pantallaMenu").style.display = "none"; };
     window.borrarHistorial = () => { if (isHostUnlocked && confirm("¿Borrar el historial?")) set(getRoomRef("historial"), null); };
+    // 🌙 Nueva noche: un toque deja la sala como al empezar la fiesta.
+    // Puntos a 0, historial y lotería limpios, rondas reiniciadas y sin
+    // anuncios viejos. Se quedan: jugadores (nombre y equipo), nombres de
+    // equipo, sala, PIN, juego elegido, tiempos y modo/tipo de lotería.
+    window.nuevaNoche = requireHost(async () => {
+      if (!confirm("¿Empezar una NUEVA NOCHE?\n\nSe ponen en 0 los puntos de todos, se borra el historial de ganadores, el tablero de lotería y se reinician las rondas de todos los juegos.\n\nLos jugadores se quedan registrados con su nombre y equipo.")) return;
+      stopAutoLoteria(); clearInterval(bastaReloj); clearInterval(mimeInterval); clearInterval(tictacTimer); clearTimeout(bombTimerRef);
+      window.cerrarAnuncio(); window.cerrarMenu();
+      const ahora = Date.now();
+      await runTransaction(getRoomRef(), (cur) => {
+        if (!cur) return undefined;
+        const players = {};
+        Object.entries(cur.players || {}).forEach(([k, v]) => { players[k] = { ...(v || {}), points: 0, actuadas: 0 }; });
+        return {
+          ...cur, players, nocheId: ahora,
+          historial: null, loteriaGanadores: {}, podio: false, buzzerWinner: null,
+          // 100 Dijeron
+          scoreA: 0, scoreB: 0, rondasA: 0, rondasB: 0, campeon: "", rondaCerrada: false,
+          revealed: {}, pot: 0, strikes: 0, strikesA: 0, strikesB: 0, customQuestion: null, qUsadas: [],
+          // La Bomba (se queda el celular elegido y el tema)
+          bombEndAt: 0, bombCastigada: 0, bombCastigoInfo: null,
+          // El Impostor
+          impostorKey: "", impostorJugadores: null, impostorRevealed: false, impostorGano: "", impostorVotos: null,
+          // Lotería (se queda modo y tipo)
+          loteriaStarted: false, loteriaGanadorRonda: null, loteriaRondaId: ahora,
+          loteriaShuffledDeck: shuffleArray(LOTERIA_DECK), loteriaCalled: [], loteriaCurrent: "Listo para iniciar",
+          // ¿Quién soy?
+          roundWinner: null, whoAmIGanadores: {}, whoAmIRondaId: ahora,
+          // ¡Basta!
+          bastaRonda: 0, bastaFin: 0, bastaRestanteMs: 0, bastaAncla: 0, bastaVelocidad: 1,
+          bastaTerminados: null, bastaResp: null, bastaOk: null, bastaMal: null, bastaPagado: false,
+          // Mímica
+          mimeEndAt: 0, mimeCount: 0, mimeGuesses: {}, mimeActorKey: "", mimeUsadas: []
+        };
+      });
+      playTone("inicio");
+    });
     function pintarNav() {
       document.getElementById("navConductor").style.display = isHostUnlocked ? "grid" : "none";
       const acceso = document.getElementById("menuAcceso"); if (acceso) acceso.style.display = isHostUnlocked ? "none" : "";
@@ -2970,7 +3081,8 @@
       document.getElementById("potLabel").textContent = `${pot} pts`;
 
       const players = data.players || {};
-      const entries = Object.entries(players).map(([k,v]) => ({ key:k, name:v.name||k, points:v.points||0, actuadas:v.actuadas||0 }));
+      const entries = jugadoresVisibles(data).map(([k,v]) => ({ key:k, name:v.name||k, points:v.points||0, actuadas:v.actuadas||0 }))
+        .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
       document.getElementById("leaderboard").innerHTML = entries.length
         ? entries.map(p=>`<div class="lb-item"><span>${esc(p.name)}${p.actuadas ? ` · 🎬 ${p.actuadas}` : ""}</span><strong>${Number(p.points) || 0}</strong></div>`).join("")
         : `<div class="muted">Sin jugadores.</div>`;
@@ -3083,7 +3195,7 @@
       if (hostEstado) hostEstado.textContent = hayElegido ? `📱 Bomba en el celular de ${nombreElegido} · Tema: ${temaBomba}` : "⚠️ Elige el celular de la bomba con el selector o los botoncitos del presentador.";
       const selCel = document.getElementById("bombCelularSelect");
       if (selCel && document.activeElement !== selCel) {
-        selCel.replaceChildren(new Option("Sin elegir", ""), ...Object.entries(players).map(([k, v]) => new Option(v.name || k, k)));
+        selCel.replaceChildren(new Option("Sin elegir", ""), ...jugadoresVisibles(data).map(([k, v]) => new Option(v.name || k, k)));
         selCel.value = data.bombCelularKey || "";
       }
       const suenaAqui = enMiCelular || (!hayElegido && document.getElementById("viewBoard").style.display !== "none");
@@ -3257,7 +3369,7 @@
     window.randomBombPrompt = requireHost(()=>update(getRoomRef(),{bombPrompt:BOMB_PROMPTS[Math.floor(Math.random()*BOMB_PROMPTS.length)]}));
 
     window.startImpostorRound = requireHost(() => {
-      const keys = Object.keys((latestState && latestState.players) || {});
+      const keys = jugadoresVisibles(latestState || {}).map(([k]) => k);
       if (keys.length < 3) return alert("Necesitas al menos 3 jugadores.");
       showSecret = false;
       update(getRoomRef(), { impostorKey: keys[Math.floor(Math.random()*keys.length)], impostorJugadores: keys, impostorWord: IMPOSTOR_WORDS[Math.floor(Math.random()*IMPOSTOR_WORDS.length)], impostorRevealed: false, impostorGano: "", impostorVotos: null });
