@@ -251,8 +251,37 @@
     .who-ganadores h3 { margin:0 0 6px; text-align:center; }
     .who-ganadores .fila-ganador { display:flex; justify-content:space-between; gap:8px; padding:5px 2px; border-top:1px solid var(--border); font-weight:800; }
     #barraPresentador .premios:not(:empty) { margin-bottom: 6px; }
+    .castigo-bomba { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px; border:3px solid #ef4444; border-radius:14px; background:rgba(239,68,68,.16); }
+    .castigo-bomba .castigo-titulo { flex:1 1 100%; font-size:1.15rem; font-weight:900; color:#fecaca; }
+    .castigo-bomba button { flex:1 1 28%; min-height:56px; font-size:1.1rem; font-weight:900; }
+    .castigo-bomba .castigo-nombre { flex:1 1 40%; }
+    .castigo-bomba .castigo-cambiar { flex:0 1 auto; min-height:40px; font-size:.85rem; }
     button.equipo-a { background: var(--teamA); color: #06283d; border: none; }
     button.equipo-b { background: var(--teamB); color: #2b1200; border: none; }
+    /* Equipos 1 a 6 (cupo 5) + banca: colores propios, claros en celular */
+    .equipos-entrada { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+    .equipos-entrada button { min-height:58px; margin-top:0; font-size:1rem; }
+    .equipos-entrada button.banca { grid-column:1 / -1; }
+    button.equipo-1 { background:#38bdf8; color:#06283d; border:none; }
+    button.equipo-2 { background:#fb923c; color:#2b1200; border:none; }
+    button.equipo-3 { background:#22c55e; color:#052e16; border:none; }
+    button.equipo-4 { background:#e879f9; color:#3b0764; border:none; }
+    button.equipo-5 { background:#facc15; color:#271500; border:none; }
+    button.equipo-6 { background:#2dd4bf; color:#042f2e; border:none; }
+    button.equipo-banca { background:#475569; color:#f8fafc; border:none; }
+    .enfrentamiento { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; padding:10px; border:2px solid #a855f7; border-radius:12px; background:rgba(168,85,247,.14); font-weight:900; }
+    .enfrentamiento select { flex:1 1 120px; min-height:44px; }
+    .nombres-equipos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; flex:1 1 100%; }
+    .nombres-equipos input { width:100%; }
+    .equipos-espera { margin-top:8px; display:grid; gap:5px; text-align:left; }
+    .equipos-espera .fila-equipo { display:flex; justify-content:space-between; gap:8px; padding:6px 8px; border:1px solid var(--border); border-radius:9px; background:rgba(255,255,255,.04); font-size:.84rem; font-weight:700; }
+    .equipos-espera .jugando { border-color:#facc15; background:rgba(250,204,21,.14); }
+    #avisoEspectador100 { display:none; margin-bottom:8px; }
+    .equipo-panel { border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin-bottom:8px; text-align:left; }
+    .equipo-panel.mi-equipo { outline:2px solid #facc15; }
+    .equipo-panel .fila { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+    .equipo-panel .punto-color { width:16px; height:16px; border-radius:50%; flex:none; border:2px solid rgba(255,255,255,.6); }
+    .equipo-panel .integrantes { color:var(--muted); font-size:.92rem; margin-top:4px; }
     .rondas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 1.1rem; }
     .portada {
       position: relative; overflow: hidden; margin: 8px 0; padding: 14px 8px; border-radius: 14px; text-align: center;
@@ -424,6 +453,44 @@
     #loteriaCardsStack { contain:layout; }
     #loteriaCardsStack .loteria-card-wrap { min-width:0; }
     @media (max-width:430px){ .loteria-cabecera{grid-template-columns:minmax(0,1fr) 80px; gap:6px;} .loteria-cabecera .loteria-controles{padding:5px;} .loteria-cabecera .loteria-controles > button,.loteria-cabecera .loteria-controles > select,.loteria-cabecera .loteria-controles > label{font-size:.7rem; min-height:38px;} }
+
+    /* PRESENTADOR: primero lo que va a leer (pregunta/tema/carta) en
+       grande, luego el estado, y los botones en orden de uso. Sin
+       controles administrativos: acomodar equipos es del conductor. */
+    #barraPregunta { margin-bottom:8px; padding:10px 12px; border:2px solid #facc15; border-radius:12px; background:rgba(250,204,21,.12); }
+    .barra-pregunta-etiqueta { font-size:.78rem; font-weight:900; letter-spacing:.04em; text-transform:uppercase; color:#fde68a; }
+    .barra-pregunta-texto { font-size:1.4rem; font-weight:900; line-height:1.25; margin-top:2px; }
+    .barra-estado { margin-top:6px; font-weight:800; color:#e2e8f0; line-height:1.45; }
+
+    /* PROYECCIÓN (TV): solo el juego, grande y limpio. Sin listas de
+       equipos, sin avisos de que faltan jugadores, sin controles. */
+    body.modo-proyeccion main { max-width:1400px; }
+    body.modo-proyeccion #topBarCard { display:none; }
+    #boardGameTitle { text-align:center; font-size:clamp(1.1rem,2.4vw,1.6rem); font-weight:900; color:#facc15; margin:4px 0 8px; }
+    #viewBoard .question { font-size:clamp(1.5rem,3.6vw,2.5rem); text-align:center; line-height:1.25; }
+    #viewBoard .answers { grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr)); gap:10px; }
+    #viewBoard .ans { font-size:clamp(1.05rem,2vw,1.5rem); padding:14px 16px; }
+    #viewBoard .team-title { font-size:clamp(1.2rem,2.6vw,1.9rem); }
+    #viewBoard .score-num { font-size:clamp(2.4rem,5vw,3.6rem); line-height:1.1; }
+    #viewBoard .team-strikes { font-size:1.5rem; }
+    #viewBoard .rondas { font-size:1.2rem; }
+    #viewBoard .meta-bar { font-size:1.05rem; justify-content:center; gap:20px; }
+    #viewBoard .secret-word { font-size:clamp(1.8rem,4.5vw,3rem); }
+    #viewBoard .mime-timer { font-size:clamp(3rem,8vw,5.5rem); }
+    #viewBoard .bomb-pulse { font-size:clamp(2rem,5vw,3.4rem); }
+    /* La Bomba en proyección: tema y bomba en grande para toda la sala.
+       Sin segundos ni cuenta regresiva: no se sabe cuándo explota. */
+    #viewBoard .bomba-proyeccion { font-size:clamp(6rem,18vw,11rem); margin:6px 0; }
+    #viewBoard .bomba-etiqueta { font-size:clamp(1rem,2vw,1.3rem); font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#fde68a; }
+    #viewBoard #bombPrompt { font-size:clamp(2rem,5.5vw,4rem); color:#facc15; font-weight:900; }
+    #viewBoard #bombBoardEstado { font-size:clamp(1.1rem,2.6vw,1.7rem); font-weight:800; color:#e2e8f0; margin-top:10px; }
+    #viewBoard .bomba-resultado { display:none; margin:14px auto 4px; max-width:900px; padding:16px 20px; border:3px solid #ef4444; border-radius:18px; background:rgba(239,68,68,.18); font-size:clamp(1.6rem,4.5vw,3rem); font-weight:900; color:#fecaca; line-height:1.25; }
+    .bomba-grande.quieta { animation:none; }
+    @media (prefers-reduced-motion: reduce) { .bomba-grande { animation:none; } }
+    #viewBoard .called-chip { font-size:1rem; padding:7px 12px; }
+    #viewBoard #boardArte .marco { width:200px; }
+    #viewBoard #boardArte svg { width:145px; height:145px; }
+    #viewBoard .box-center { padding:20px 14px; }
   </style>
 </head>
 <body>
@@ -451,15 +518,31 @@
       <h2 style="margin:0 0 6px;">🎉 ¡Bienvenido!</h2>
       <p id="avisoEntrar" class="que-hago">Para jugar escribe tu nombre y elige equipo</p>
       <h3>1️⃣ Escribe tu nombre</h3>
-      <input id="entrarNombre" placeholder="Tu nombre aquí" maxlength="20" />
-      <h3>2️⃣ Elige tu equipo</h3>
-      <button id="entrarA" class="grande equipo-a" onclick="elegirEquipo('A')">Equipo 1</button>
-      <button id="entrarB" class="grande equipo-b" onclick="elegirEquipo('B')">Equipo 2</button>
+      <input id="entrarNombre" placeholder="Tu nombre aquí" maxlength="20" oninput="pintarEntradaEquipos()" />
+      <h3>2️⃣ Elige tu equipo <span class="muted">(máx. 5 por equipo)</span></h3>
+      <div class="equipos-entrada">
+        <button id="entrar1" class="grande equipo-1" onclick="elegirEquipo('1')">Equipo 1 (0/5)</button>
+        <button id="entrar2" class="grande equipo-2" onclick="elegirEquipo('2')">Equipo 2 (0/5)</button>
+        <button id="entrar3" class="grande equipo-3" onclick="elegirEquipo('3')">Equipo 3 (0/5)</button>
+        <button id="entrar4" class="grande equipo-4" onclick="elegirEquipo('4')">Equipo 4 (0/5)</button>
+        <button id="entrar5" class="grande equipo-5" onclick="elegirEquipo('5')">Equipo 5 (0/5)</button>
+        <button id="entrar6" class="grande equipo-6" onclick="elegirEquipo('6')">Equipo 6 (0/5)</button>
+        <button id="entrarBanca" class="grande equipo-banca banca" onclick="elegirEquipo('')">🪑 Sin equipo / banca</button>
+      </div>
+      <p class="muted">En 100 Mexicanos juegan 2 equipos de 5; los demás equipos esperan su turno. En banca juegas los demás juegos igual.</p>
       <h3>3️⃣ Toca para jugar</h3>
       <button class="grande btn-ok" onclick="entrarJuego()">✅ ENTRAR A JUGAR</button>
       <p class="muted">Sala: <input id="entrarSala" style="width:110px; font-size:1rem; padding:4px;" maxlength="8" onchange="cambiarSala(this.value)" /></p>
       <button class="btn-mini" onclick="soyConductor()">🔒 Acceso con contraseña</button>
       <button id="cerrarEntrar" class="btn-mini" onclick="cerrarEntrada()">Cerrar</button>
+    </div>
+  </div>
+  <div id="pantallaEquipos" class="capa">
+    <div class="card">
+      <button class="grande btn-danger" onclick="cerrarEquipos()">✖ Cerrar</button>
+      <h2 style="text-align:center; margin:12px 0 8px;">👥 Equipos</h2>
+      <p class="muted" style="text-align:center;">Aquí solo te mueves <strong>tú</strong> de equipo. Mover a otras personas es del conductor. Tus puntos se conservan.</p>
+      <div id="listaEquiposJugador"></div>
     </div>
   </div>
   <div id="pantallaReglas" class="capa" onclick="this.style.display='none'">
@@ -479,12 +562,17 @@
       <div class="menu-seccion">
         <h3>📱 Para jugar</h3>
         <button class="grande btn-ok" onclick="cerrarMenu(); abrirEntrada()">✏️ Mi nombre y equipo</button>
+        <button class="grande" onclick="cerrarMenu(); abrirEquipos()">👥 Equipos (cambiarme de equipo)</button>
         <div class="row" style="margin-top:8px;">
           <input id="playerName" placeholder="Tu nombre" style="flex:1;" />
-          <select id="playerTeam">
-            <option value="">Equipo...</option>
-            <option value="A">Equipo 1</option>
-            <option value="B">Equipo 2</option>
+          <select id="playerTeam" aria-label="Tu equipo">
+            <option value="1">Equipo 1</option>
+            <option value="2">Equipo 2</option>
+            <option value="3">Equipo 3</option>
+            <option value="4">Equipo 4</option>
+            <option value="5">Equipo 5</option>
+            <option value="6">Equipo 6</option>
+            <option value="">🪑 Sin equipo / banca</option>
           </select>
           <button class="btn-primary" onclick="registerPlayer()">Guardar</button>
         </div>
@@ -492,6 +580,8 @@
           <button class="btn-mini" onclick="cerrarMenu(); toggleIndividualBoard()">🏆 Tabla</button>
           <button class="btn-mini" onclick="cerrarMenu(); verReglas()">ℹ️ Reglas</button>
         </div>
+        <button id="btnSalirJugador" class="grande btn-danger" onclick="salirJugador()">🚪 Salir / cerrar sesión</button>
+        <p class="muted" style="text-align:center;">Sales de la partida y se libera tu lugar en el equipo. Tus puntos se guardan: si vuelves con el mismo nombre, los recuperas.</p>
       </div>
 
       <div class="menu-seccion">
@@ -574,30 +664,25 @@
         </div>
         <div class="rondas"><span id="rondasA"></span><strong id="rondaTexto">Ronda 1 de 5</strong><span id="rondasB"></span></div>
         <div class="meta-bar">
-          <span>Turno: <strong id="activeTeamLabel">Equipo 1</strong></span>
-          <span>Cat.: <strong id="audienceLabel">Familia y amigos</strong></span>
-          <span>Bote: <strong id="potLabel">0 pts</strong></span>
+          <span>▶️ Turno: <strong id="activeTeamLabel">Equipo 1</strong></span>
+          <span>🏆 Bote: <strong id="potLabel">0 pts</strong></span>
         </div>
       </div>
 
-      <div class="row" style="justify-content:space-between; margin-top:8px;">
-        <div class="muted" id="boardGameTitle">100 Dijeron</div>
-        <button class="btn-mini" onclick="toggleInstructions()">ℹ️ Reglas</button>
-      </div>
-      <div id="portadaBoard" class="portada"></div>
-      <button class="grande btn-warn" style="margin:0 0 8px;" onclick="verReglas()">❓ ¿Cómo se juega?</button>
-      <div id="instructionsBox" class="instr-box" style="display:none;"></div>
+      <div id="boardGameTitle">100 Dijeron</div>
 
       <div id="game100">
         <div class="question" id="questionText">Cargando pregunta...</div>
         <div class="answers" id="answersGrid"></div>
-        <div class="strikes" id="strikesBox"></div>
       </div>
 
       <div id="gameBomb" style="display:none;" class="box-center">
-        <div id="bombPulse" class="bomb-pulse">💣 BOMBA EN LISTA</div>
-        <div id="bombPrompt" class="question">Tiempo aleatorio (máx. 1:30)</div>
-        <div id="bombBoardEstado" class="muted"></div>
+        <div id="bombBoardIcono" class="bomba-grande bomba-proyeccion quieta">💣</div>
+        <div id="bombPulse" class="bomb-pulse">💣 La Bomba</div>
+        <div class="bomba-etiqueta">Tema: di una palabra de…</div>
+        <div id="bombPrompt" class="question">—</div>
+        <div id="bombBoardEstado">💣 La bomba se pasa de mano en mano</div>
+        <div id="bombBoardResultado" class="bomba-resultado"></div>
       </div>
 
       <div id="gameImpostor" style="display:none;" class="box-center">
@@ -651,6 +736,7 @@
       <div class="row" style="justify-content:space-between; margin-bottom:6px;">
         <div class="row">
           <strong id="playerSummaryBadge">Sin registrar</strong>
+          <button id="btnEquiposJugador" class="btn-mini" onclick="abrirEquipos()">👥 Equipos</button>
         </div>
         <span class="muted" id="playerActiveGameLabel">100 Dijeron</span>
       </div>
@@ -659,6 +745,7 @@
       <button class="grande btn-warn" style="margin:0;" onclick="verReglas()">❓ ¿Cómo se juega?</button>
       <div id="queHago" class="que-hago"></div>
       <div id="playerTeamGameArea">
+        <div id="avisoEspectador100" class="que-hago"></div>
         <button id="buzzBtn" class="team-buzz-btn a" onclick="sendBuzz()">¡RESPONDER!</button>
       </div>
 
@@ -667,7 +754,7 @@
         <div id="bombPlayerTexto" class="question">La bomba está en otro celular.</div>
         <div class="muted">Tema / categoría:</div>
         <div id="bombPlayerTema" class="bomba-tema"></div>
-        <div class="muted">Di una palabra del tema y pasa el turno antes del BOOM. Solo se quitan puntos a quien le explote.</div>
+        <div class="muted">Di una palabra del tema y pasa el celular antes del BOOM. Solo se quitan puntos a quien lo tenga en la mano cuando explote.</div>
       </div>
 
       <div id="playerImpostorArea" style="display:none;" class="box-center">
@@ -783,12 +870,34 @@
         <span class="muted" id="hostTimerHelp"></span>
       </div>
       <div id="hostTeamSetup" class="row" style="margin-bottom:10px;">
-        <input id="editTeamA" placeholder="Equipo 1" style="width:120px;" />
-        <input id="editTeamB" placeholder="Equipo 2" style="width:120px;" />
-        <button onclick="saveTeamNames()">Nombres</button>
-        <button class="btn-danger" onclick="resetScores()">Reiniciar</button>
+        <strong style="flex:1 1 100%;">👥 Equipos (máx. 5 personas cada uno) — nombres:</strong>
+        <div class="nombres-equipos">
+          <input id="editTeam1" placeholder="Equipo 1" maxlength="24" />
+          <input id="editTeam2" placeholder="Equipo 2" maxlength="24" />
+          <input id="editTeam3" placeholder="Equipo 3" maxlength="24" />
+          <input id="editTeam4" placeholder="Equipo 4" maxlength="24" />
+          <input id="editTeam5" placeholder="Equipo 5" maxlength="24" />
+          <input id="editTeam6" placeholder="Equipo 6" maxlength="24" />
+        </div>
+        <button onclick="saveTeamNames()">Guardar nombres</button>
+        <button class="btn-danger" onclick="resetScores()">Reiniciar partida</button>
       </div>
       <div id="host100">
+        <div class="enfrentamiento">
+          <span style="flex:1 1 100%;">⚔️ ¿Qué equipos juegan 100 Mexicanos?</span>
+          <select id="enfrentaIzq" aria-label="Equipo de la izquierda" onchange="cambiarEnfrentamiento('izq', this.value)">
+            <option value="1">Equipo 1</option><option value="2">Equipo 2</option><option value="3">Equipo 3</option>
+            <option value="4">Equipo 4</option><option value="5">Equipo 5</option><option value="6">Equipo 6</option>
+          </select>
+          <span>VS</span>
+          <select id="enfrentaDer" aria-label="Equipo de la derecha" onchange="cambiarEnfrentamiento('der', this.value)">
+            <option value="1">Equipo 1</option><option value="2">Equipo 2</option><option value="3">Equipo 3</option>
+            <option value="4">Equipo 4</option><option value="5">Equipo 5</option><option value="6">Equipo 6</option>
+          </select>
+          <button type="button" onclick="cambiarEnfrentamiento('swap')">⇄ Intercambiar lados</button>
+          <span class="muted" style="flex:1 1 100%;">Tú acomodas quién va contra quién. Al cambiar de equipos se reinicia la partida de 100 (no los puntos de la noche). Intercambiar lados conserva el marcador.</span>
+          <div id="equiposEsperaHost" class="equipos-espera" style="flex:1 1 100%;"></div>
+        </div>
         <div id="hostTurnoX" class="host-turno-x"></div>
         <div class="host-preview"><div id="hostQuestionText" style="font-weight:800;"></div></div>
         <div class="row" style="margin-bottom:8px;">
@@ -816,9 +925,9 @@
         <button onclick="stopBomb()">⏹️ Parar</button>
         <label class="pill"><input type="checkbox" id="allowDetonateCheck" onchange="toggleDetonateBtn()" /> Detonar</label>
         <button id="manualDetonateBtn" class="btn-danger" style="display:none;" onclick="detonateNow()">💥</button>
-        <label class="pill">📱 Bomba en: <select id="bombCelularSelect" onchange="elegirCelularBomba(this.value)"><option value="">Sin elegir</option></select></label>
+        <label class="pill">📱 La bomba se ve en el celular de: <select id="bombCelularSelect" onchange="elegirCelularBomba(this.value)"><option value="">Sin elegir</option></select></label>
         <span id="bombHostEstado" class="muted" style="flex:1 1 100%;"></span>
-        <span class="muted" style="flex:1 1 100%;">Al explotar solo se QUITAN puntos (nunca se dan):</span>
+        <span class="muted" style="flex:1 1 100%;">Ese celular se pasa de mano en mano; su dueño no pierde automáticamente. Al explotar, aquí y en el presentador eliges a quién le explotó en la vida real y le quitas puntos (nunca se dan puntos):</span>
         <span id="winnerQuickBomb" class="row"></span>
       </div>
       <div id="hostImpostor" style="display:none;" class="row">
@@ -873,16 +982,17 @@
       <button class="btn-mini" onclick="minimizarBarra()">▾ / ▴</button>
     </div>
     <div id="barraCuerpo">
-      <div id="barraPremios" class="row premios"></div>
+      <div id="barraPregunta"></div>
       <div id="barraMimica"></div>
+      <div id="barraPremios" class="row premios"></div>
       <div id="barraAcciones" class="row"></div>
       <div id="barraRespuestas"></div>
-      <div id="barraBasta"></div>
-      <div id="barraWho"></div>
       <div id="barraRespuesta" class="row" style="margin-top:6px;">
         <input id="barraInput" placeholder="¿Qué contestaron?" style="flex:1; min-width:140px;" onkeydown="if(event.key==='Enter') revisarRespuesta()" />
         <button class="btn-primary" onclick="revisarRespuesta()">Revisar</button>
       </div>
+      <div id="barraBasta"></div>
+      <div id="barraWho"></div>
     </div>
   </div>
 
@@ -898,7 +1008,7 @@
         var c = document.getElementById("connText"); if (c) c.textContent = "Cargando…";
         var q = document.getElementById("queHago"); if (q) q.textContent = "⏳ Cargando el juego, espera un segundo…";
       };
-      var nombres = "abrirEntrada abrirMenu addLoteriaCard addStrike ajustarTiempoHost alternarQR aplicarTiempoHost aplicarTiempoJuego awardBestMime awardPotToActive borrarHistorial cambiarFicha limpiarHistorialLoteria nuevaNoche cambiarPin cambiarSala cerrarEntrada cerrarSesionConductor changeAudience changeCardCols changeGame changeLoteriaMode clearStrikes connectRoom copyPlayerLink cycleCompactCards detonateNow drawLoteriaCard elegirCelularBomba elegirEquipo elegirLoteria entrarJuego gritarBasta guardarLinkQR lockHost minimizarBarra pagarBasta ponerVolumen probarSonido randomBasta randomBombPrompt randomQuestion randomWhoAmI registerPlayer reiniciarRondasLoteria removeLoteriaCard repetirCarta replaceCard resetBuzz resetLoteriaDeck resetScores revealImpostor revisarRespuesta saltarPalabra saveTeamNames sendBuzz serConductor setMode shoutLoteria soyConductor startImpostorRound startLoteriaGame startMimeRound startRandomBomb stealPot stopBomb submitRoundAnswer swapTurn terminarBasta toggleAutoLoteria toggleDetonateBtn toggleIndividualBoard toggleInstructions toggleSecretWord toggleSound toggleVoice verPodio verReglas cerrarPodio".split(" ");
+      var nombres = "abrirEntrada abrirMenu addLoteriaCard addStrike ajustarTiempoHost alternarQR aplicarTiempoHost aplicarTiempoJuego awardBestMime awardPotToActive borrarHistorial cambiarFicha limpiarHistorialLoteria nuevaNoche cambiarPin cambiarSala cerrarEntrada cerrarSesionConductor salirJugador cambiarEnfrentamiento pintarEntradaEquipos abrirEquipos cerrarEquipos cambiarMiEquipo changeAudience changeCardCols changeGame changeLoteriaMode clearStrikes connectRoom copyPlayerLink cycleCompactCards detonateNow drawLoteriaCard elegirCelularBomba elegirEquipo elegirLoteria entrarJuego gritarBasta guardarLinkQR lockHost minimizarBarra pagarBasta ponerVolumen probarSonido randomBasta randomBombPrompt randomQuestion randomWhoAmI registerPlayer reiniciarRondasLoteria removeLoteriaCard repetirCarta replaceCard resetBuzz resetLoteriaDeck resetScores revealImpostor revisarRespuesta saltarPalabra saveTeamNames sendBuzz serConductor setMode shoutLoteria soyConductor startImpostorRound startLoteriaGame startMimeRound startRandomBomb stealPot stopBomb submitRoundAnswer swapTurn terminarBasta toggleAutoLoteria toggleDetonateBtn toggleIndividualBoard toggleSecretWord toggleSound toggleVoice verPodio verReglas cerrarPodio".split(" ");
       nombres.forEach(function (n) { if (!window[n]) window[n] = aviso; });
       window.cerrarAnuncio = function (ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
@@ -975,8 +1085,8 @@
     };
 
     const INSTRUCTIONS = {
-      "100": "Equipos: acumula el bote por turnos. El primero en oprimir su botón gana el turno. Gana la partida el equipo que gane 3 de 5 rondas.",
-      bomb: "Individual: tiempo aleatorio sin reloj visible. La bomba solo sale en el celular que elija el conductor, con el tema en pantalla y animación al explotar. No se dan puntos: solo se quitan puntos a quien le explote.",
+      "100": "Juegan 2 equipos de 5 personas; los demás equipos esperan y el conductor acomoda quién va contra quién. Acumula el bote por turnos: el primero de los equipos en juego que oprima su botón gana el turno. Gana la partida el equipo que gane 3 de 5 rondas. En banca o en un equipo en espera miras esta partida y juegas los demás juegos igual.",
+      bomb: "Se juega con un solo celular que se pasa de mano en mano: la bomba solo se ve y suena en el celular que elija el conductor, con el tema en pantalla y animación al explotar. El dueño de ese celular no pierde automáticamente: pierde quien lo tenga en la mano cuando explote, y el conductor lo elige en la web para quitarle puntos. No se dan puntos.",
       impostor: "1. Cada quien toca Ver mi papel sin que nadie vea.\n2. Los inocentes ven la palabra; el impostor no.\n3. Por turnos digan una pista de la palabra. El impostor disimula.\n4. Voten quién es el impostor.\n5. Si el más votado es el impostor, ganan los inocentes (+25 cada uno). Si no, o si hay empate, gana el impostor (+50).",
       loteria: "Modos: Clásico, Pozo, Esquinas, 7 loco y Carta llena (un solo cartón completamente lleno, aunque juegues con varios). El conductor canta las cartas. Toca en tu tabla las que salgan para marcarlas: tienes la carta actual y la siguiente para marcarla; si cantan una segunda carta después y aún no pusiste la ficha, esa casilla se bloquea 🔒.\nEn Clásico ganas con: una línea (acostada, parada o diagonal), un cuadro de 4 casillas en cualquier lugar, o las 4 esquinas.\nGanas al oprimir la carta en tu cartón y poner la ficha: la victoria se da cuando el patrón queda completo CON FICHAS (que canten la carta no basta), se registra sola sin gritar ni que el conductor la dé, y ahí termina la ronda. Las rondas ganadas se cuentan en su propio tablero, aparte del podio general.",
       whoami: "Respuesta escrita: todos los que acierten ganan puntos automáticos según el orden: 1º +20, 2º +15, 3º +10, 4º +5 y los demás +2. La pregunta sigue abierta hasta que el conductor pase a la siguiente.",
@@ -1583,7 +1693,9 @@
         ? lista.map(g => `<div class="fila-ganador"><span>${g.orden}º ${esc(g.name)}</span><span>+${g.pts} pts</span></div>`).join("")
           + `<div class="muted" style="text-align:center; margin-top:6px;">Sigue abierta: el siguiente gana +${puntosWhoAmI(lista.length + 1)} pts.</div>`
         : `<div class="muted" style="text-align:center;">Todavía nadie acierta. El primero gana +20, el segundo +15, el tercero +10, el cuarto +5 y los demás +2.</div>`);
-      ["boardWhoGanadores", "playerWhoGanadores", "hostWhoGanadores"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+      ["playerWhoGanadores", "hostWhoGanadores"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+      const boardWho = document.getElementById("boardWhoGanadores");
+      if (boardWho) { boardWho.innerHTML = lista.length ? html : ""; boardWho.style.display = lista.length ? "" : "none"; }
       const barra = document.getElementById("barraWho");
       if (barra) barra.innerHTML = (d && d.game === "whoami") ? `<div class="who-ganadores">${html}</div>` : "";
     }
@@ -1644,7 +1756,6 @@
     window.toggleSound = async () => { soundEnabled = !soundEnabled; document.getElementById("soundToggle").textContent = soundEnabled ? "🔊 ON" : "🔇 OFF"; if (soundEnabled) { await desbloquearAudio(); playTone("puntos"); } };
     window.toggleVoice = () => { voiceEnabled = !voiceEnabled; document.getElementById("voiceToggle").textContent = voiceEnabled ? "🗣️ ON" : "🔇 OFF"; if (!("speechSynthesis" in window)) return alert("Este navegador no tiene voz. Abre la página en Chrome o Safari."); if (voiceEnabled) { desbloquearAudio(); speakCard("Voz activada"); } };
     window.toggleIndividualBoard = () => { const el = document.getElementById("individualPanel"); el.style.display = el.style.display === "none" ? "block" : "none"; };
-    window.toggleInstructions = () => { const el = document.getElementById("instructionsBox"); el.style.display = el.style.display === "none" ? "block" : "none"; };
     window.toggleDetonateBtn = () => { document.getElementById("manualDetonateBtn").style.display = document.getElementById("allowDetonateCheck").checked ? "inline-block" : "none"; };
     window.cycleCompactCards = () => {
       compactLevel = (compactLevel + 1) % 3;
@@ -1669,6 +1780,43 @@
     const audienceText = (a) => ({ family:"Familia", friends:"Amigos", funny:"Graciosas", asada:"Carne asada", kids:"Niños", trivia:"Cultura" }[a] || "Familia y amigos");
     const poolByAudience = (a) => a === "both" ? QUESTIONS : QUESTIONS.filter(q=>q.audience===a);
     const loteriaModeText = (m) => ({ pozo:"Pozo", esquinas:"Esquinas", siete:"7 loco", llena:"Carta llena" }[m] || "Clásico");
+
+    // ===== EQUIPOS 1 a 6 (cupo 5) + BANCA =====
+    // Antes solo había Equipo 1 ("A") y Equipo 2 ("B"): esos registros
+    // viejos se leen como Equipo 1 y Equipo 2 sin tocar la sala.
+    // Marcadores, rondas y X (scoreA/scoreB, rondasA/rondasB,
+    // strikesA/strikesB) son del LADO izquierdo/derecho del enfrentamiento
+    // actual, no de un equipo fijo: al cambiar quién juega se reinician.
+    const EQUIPOS = ["1", "2", "3", "4", "5", "6"];
+    const CUPO_EQUIPO = 5;
+    const COLORES_EQUIPO = { "1":"#38bdf8", "2":"#fb923c", "3":"#22c55e", "4":"#e879f9", "5":"#facc15", "6":"#2dd4bf" };
+    const normalizarEquipo = (t) => t === "A" ? "1" : t === "B" ? "2" : EQUIPOS.includes(String(t)) ? String(t) : "";
+    const nombresEquiposDe = (d) => {
+      const n = (d && d.equiposNombres) || {};
+      const out = {};
+      EQUIPOS.forEach(id => { out[id] = String(n[id] || (id === "1" ? (d && d.teamA) : id === "2" ? (d && d.teamB) : "") || `Equipo ${id}`).trim() || `Equipo ${id}`; });
+      return out;
+    };
+    const nombreEquipoDe = (d, t) => { const id = normalizarEquipo(t); return id ? nombresEquiposDe(d)[id] : "Sin equipo / banca"; };
+    const enfrentamientoDe = (d) => {
+      const e = (d && d.enfrentamiento) || {};
+      let izq = normalizarEquipo(e.izq) || "1", der = normalizarEquipo(e.der) || "2";
+      if (izq === der) der = izq === "1" ? "2" : "1";
+      return { izq, der };
+    };
+    const equipoDelLado = (d, lado) => enfrentamientoDe(d)[lado === "der" ? "der" : "izq"];
+    const equipoActivoDe = (d) => { const e = enfrentamientoDe(d), a = normalizarEquipo(d && d.activeTeam); return a === e.izq || a === e.der ? a : e.izq; };
+    const ladoActivoDe = (d) => equipoActivoDe(d) === enfrentamientoDe(d).der ? "der" : "izq";
+    const otroLado = (lado) => lado === "der" ? "izq" : "der";
+    const otroEquipoDe = (d) => equipoDelLado(d, otroLado(ladoActivoDe(d)));
+    // Mi equipo según el registro compartido (manda sobre lo local: el
+    // conductor puede haberme movido) y, si no hay registro, lo local.
+    function miEquipoActual(d) {
+      const yo = d && (d.players || {})[safeKey(getPlayerName())];
+      if (yo) return normalizarEquipo(yo.team);
+      const reg = typeof registroEnSala === "function" ? registroEnSala() : null;
+      return normalizarEquipo((reg && reg.team) || document.getElementById("playerTeam").value || localStorage.getItem("myPlayerTeam") || "");
+    }
 
     // ===== CRONÓMETROS EDITABLES (estado compartido) =====
     const TIMER_INFO = {
@@ -1839,6 +1987,39 @@
       window.cerrarMenu();
       window.lockHost();
     };
+    // 🚪 Salir / cerrar sesión como jugador: se marca desconectado al
+    // instante, libera su lugar en el equipo y vuelve la pantalla de
+    // entrada. Sus puntos NO se borran: al volver con el mismo nombre
+    // los recupera. Si era conductor, también pierde ese acceso aquí.
+    window.salirJugador = async () => {
+      if (!confirm("¿Salir de la partida?\n\nSe libera tu lugar en el equipo y vuelves a la pantalla de entrada. Tus puntos se guardan: si entras otra vez con el mismo nombre, los recuperas.")) return;
+      saliendoJugador = true;
+      stopAutoLoteria();
+      isHostUnlocked = false;
+      sessionStorage.removeItem("hostUnlocked"); sessionStorage.removeItem("salaConductor");
+      try {
+        if (presenciaRef) {
+          onDisconnect(presenciaRef).cancel();
+          await update(presenciaRef, { conectado: false, salioEn: Date.now(), salidaManual: true });
+        }
+      } catch {}
+      presenciaRef = null; presenciaSala = ""; presenciaFirma = ""; presenciaEscritaEn = 0;
+      borrarRegistroSala();
+      localStorage.removeItem("myPlayerName"); localStorage.removeItem("myPlayerTeam");
+      document.getElementById("playerName").value = "";
+      document.getElementById("playerTeam").value = "";
+      document.getElementById("entrarNombre").value = "";
+      equipoElegido = null; estabaDentro = false; entradaManual = false;
+      document.getElementById("playerSummaryBadge").textContent = "Sin registrar";
+      document.getElementById("avisoEntrar").textContent = "Saliste de la partida. Tus puntos quedaron guardados: entra con el mismo nombre para recuperarlos.";
+      window.cerrarMenu();
+      setMode("player");
+      pintarNav();
+      if (latestState) renderState(latestState);
+      document.getElementById("pantallaEntrar").style.display = "block";
+      document.getElementById("cerrarEntrar").style.display = "none";
+      pintarEntradaEquipos();
+    };
     // Ser conductor desde el menú del jugador: pide contraseña; si falla, sigue jugador.
     window.serConductor = () => {
       if (window.openHostAuth()) window.cerrarMenu();
@@ -1854,7 +2035,8 @@
       document.getElementById("viewBoard").style.display = m==="board"?"block":"none";
       document.getElementById("viewPlayer").style.display = m==="player"?"block":"none";
       document.getElementById("viewHost").style.display = m==="host"?"block":"none";
-      document.getElementById("topBarCard").style.display = m==="player"?"none":"block";
+      document.body.classList.toggle("modo-proyeccion", m === "board");
+      document.getElementById("topBarCard").style.display = m==="host"?"block":"none";
       if (latestState) renderState(latestState);
     };
 
@@ -1967,21 +2149,48 @@
         : "🔒 Pon tus fichas: al completar el modo con fichas, tu victoria se registra sola";
     }
 
+    // Registro/cambio de equipo con cupo: la transacción sobre la sala
+    // cuenta a los visibles del equipo y solo mete al jugador si hay
+    // lugar, así dos entradas a la vez no meten al sexto. Banca ("")
+    // no cuenta para ningún cupo. Los puntos del nombre se conservan.
+    async function registrarConCupo(nombre, team) {
+      const key = safeKey(nombre);
+      let resultado = null;
+      const res = await runTransaction(getRoomRef(), (cur) => {
+        resultado = null;
+        if (!cur) { resultado = { ok: false, sinSala: true }; return undefined; }
+        if (team && conteoEquipo(cur, team, key) >= CUPO_EQUIPO) { resultado = { ok: false, lleno: true }; return undefined; }
+        cur.players = cur.players || {};
+        const prev = cur.players[key] || {};
+        cur.players[key] = { ...prev, name: nombre, team, points: prev.points || 0 };
+        resultado = { ok: true, points: prev.points || 0 };
+        return cur;
+      });
+      return res.committed && resultado && resultado.ok ? resultado : (resultado || { ok: false });
+    }
     window.registerPlayer = async () => {
       const raw = (document.getElementById("playerName").value || "").trim();
-      const team = document.getElementById("playerTeam").value;
-      if (!raw) return alert("Escribe tu nombre.");
-      if (team !== "A" && team !== "B") return alert("Elige tu equipo.");
+      const team = normalizarEquipo(document.getElementById("playerTeam").value);
+      if (!raw) { alert("Escribe tu nombre."); return false; }
+      const r = await registrarConCupo(raw, team);
+      if (!r.ok) {
+        if (r.lleno) alert(`⚠️ ${nombreEquipoDe(latestState, team)} ya está lleno (${CUPO_EQUIPO}/${CUPO_EQUIPO}). Elige otro equipo o entra en banca.`);
+        else alert("No se pudo entrar. Revisa tu conexión e inténtalo otra vez.");
+        pintarEntradaEquipos();
+        if (latestState) renderState(latestState);
+        return false;
+      }
+      saliendoJugador = false;
+      ultimoRegistroEn = Date.now();
       localStorage.setItem("myPlayerName", raw); localStorage.setItem("myPlayerTeam", team);
       guardarRegistroSala(raw, team);
       loadPlayerCards();
-      const key = safeKey(raw);
-      await runTransaction(getRoomRef(`players/${key}`), (cur) => ({ ...(cur || {}), name: raw, team: team || (cur && cur.team) || "", points: (cur && cur.points) || 0 }));
       marcarPresencia();
       window.cerrarMenu();
-      document.getElementById("playerSummaryBadge").textContent = team ? `${raw} · Eq ${team}` : raw;
+      document.getElementById("playerSummaryBadge").textContent = `${raw} · ${team ? nombreEquipoDe(latestState, team) : "Banca"}`;
       playTone("reveal");
       if (latestState) renderState(latestState);
+      return true;
     };
 
     let migracionPinSala = "";
@@ -1999,7 +2208,7 @@
       currentRoom = val.replace(/[^A-Z0-9_-]/g, "") || "FAM4";
       document.getElementById("roomInput").value = currentRoom;
       if (isHostUnlocked && (sessionStorage.getItem("salaConductor") || "FAM4") !== currentRoom) { isHostUnlocked = false; sessionStorage.removeItem("hostUnlocked"); }
-      estabaDentro = false; equipoElegido = "";
+      estabaDentro = false; equipoElegido = null;
       mostrarEntradaSiFalta();
       loadPlayerCards();
       if (typeof unsubscribe === "function") unsubscribe();
@@ -2010,7 +2219,9 @@
         const data = snap.val();
         if (!data) {
           set(getRoomRef(), {
-            game: "100", audience: "both", teamA: "Equipo 1", teamB: "Equipo 2", activeTeam: "A",
+            game: "100", audience: "both", teamA: "Equipo 1", teamB: "Equipo 2", activeTeam: "1",
+            equiposNombres: { "1": "Equipo 1", "2": "Equipo 2", "3": "Equipo 3", "4": "Equipo 4", "5": "Equipo 5", "6": "Equipo 6" },
+            enfrentamiento: { izq: "1", der: "2" },
             scoreA: 0, scoreB: 0, pot: 0, qGlobalIndex: 0, strikes: 0, strikesA: 0, strikesB: 0, revealed: {},
             bombSecs: 90, loteriaAutoSecs: 4, bastaSecs: 150, mimeSecs: 90, loteriaGanadores: {}, pin: HOST_PIN, pinVersion: PIN_VERSION, nocheId: Date.now(),
             buzzerWinner: null, roundWinner: null, loteriaGanadorRonda: null, loteriaRondaId: 0, whoAmIRondaId: Date.now(), whoAmIGanadores: {}, bombEndAt: 0, bombPrompt: BOMB_PROMPTS[0], bombCelularKey: "", bombCelularName: "", bombCastigada: 0, bombCastigoInfo: null,
@@ -2045,20 +2256,53 @@
       b.className = clase; b.textContent = texto; b.onclick = accion;
       return b;
     }
-    // Devuelve los botones de puntos que faltan por dar
-    // La Bomba SOLO quita puntos: botones de castigo tras el BOOM, una vez por explosión.
+    // La Bomba se juega pasándose UN solo celular en la vida real:
+    // el celular elegido es solo donde se ve/suena la bomba, su dueño
+    // NO pierde automáticamente. Pierde quien tenía el celular en la
+    // mano al explotar, y el conductor lo elige aquí para quitarle
+    // puntos (solo quita, nunca da), una vez por explosión.
+    let bombCastigoElegido = null; // { ronda, key } solo en este dispositivo
+    let bombBoomAnimadaPara = 0; // la explosión en proyección se anima una vez por ronda
     function castigosPendientes(d) {
-      const lista = [];
-      if ((d.game || "100") === "bomb" && d.bombEndAt && d.bombEndAt <= Date.now() && d.bombCastigada !== d.bombEndAt) {
-        jugadoresVisibles(d).forEach(([k, v]) => {
-          [5, 10, 25].forEach(pts => lista.push(crearBoton(`💥 −${pts} ${v.name || k}`, "btn-danger", () => castigarBomba(k, pts, d.bombEndAt))));
-        });
+      if ((d.game || "100") !== "bomb" || !d.bombEndAt || d.bombEndAt > Date.now()) return [];
+      const ronda = d.bombEndAt, players = d.players || {};
+      const panel = document.createElement("div"); panel.className = "castigo-bomba";
+      const titulo = document.createElement("div"); titulo.className = "castigo-titulo";
+      panel.append(titulo);
+      const info = d.bombCastigoInfo;
+      if (d.bombCastigada === ronda) {
+        if (!info || info.ronda !== ronda) return [];
+        titulo.textContent = `✅ Se le quitaron ${Math.abs(info.pts)} puntos a ${info.name || info.key}.`;
+        return [panel];
       }
-      return lista;
+      const botonesQuitar = (key, nombre) => [5, 10, 25].forEach(pts =>
+        panel.append(crearBoton(`💥 −${pts} a ${nombre}`, "btn-danger", () => castigarBomba(key, pts, ronda))));
+      const elegido = bombCastigoElegido && bombCastigoElegido.ronda === ronda && players[bombCastigoElegido.key]
+        ? bombCastigoElegido.key : "";
+      if (elegido) {
+        const nombre = players[elegido].name || elegido;
+        titulo.textContent = `💥 ¡BOOM! Quitar puntos a ${nombre} (solo a esa persona):`;
+        botonesQuitar(elegido, nombre);
+        const cambiar = crearBoton("Cambiar persona", "btn-mini castigo-cambiar", () => { bombCastigoElegido = null; pintarBarra(); });
+        panel.append(cambiar);
+        return [panel];
+      }
+      titulo.textContent = "💥 ¡BOOM! ¿A quién le explotó la bomba?";
+      const visibles = jugadoresVisibles(d);
+      if (!visibles.length) titulo.textContent = "💥 ¡BOOM! No hay jugadores conectados para quitarle puntos.";
+      visibles.forEach(([k, v]) => {
+        const equipo = nombreEquipoDe(d, v.team);
+        const b = crearBoton(`💥 ${v.name || k}${equipo && equipo !== "Sin equipo / banca" ? ` (${equipo})` : ""}`, "btn-danger castigo-nombre", () => { bombCastigoElegido = { ronda, key: k }; pintarBarra(); });
+        panel.append(b);
+      });
+      return [panel];
     }
     async function sumarPuntos(key, pts, nombre) {
       await runTransaction(getRoomRef(`players/${key}`), (c) => ({ ...(c || { name: nombre || key, team: "" }), points: ((c && c.points) || 0) + pts }));
     }
+    // La resta es INDIVIDUAL: solo baja players[key].points de la persona
+    // elegida, sin importar su equipo. No toca scoreA/scoreB (marcador de
+    // 100 Mexicanos), ni a su equipo, ni a ningún otro jugador.
     async function castigarBomba(key, pts, ronda) {
       const nombre = (latestState && latestState.players && latestState.players[key] && latestState.players[key].name) || key;
       const res = await runTransaction(getRoomRef(), (cur) => {
@@ -2078,8 +2322,9 @@
       update(getRoomRef(), { bombCelularKey: key || "", bombCelularName: nombre });
     });
     function colorEquipo(btn, equipo) {
-      btn.classList.remove("btn-warn", "btn-ok", "equipo-a", "equipo-b");
-      btn.classList.add(equipo === "A" ? "equipo-a" : "equipo-b");
+      const id = normalizarEquipo(equipo);
+      btn.classList.remove("btn-warn", "btn-ok", "equipo-a", "equipo-b", ...EQUIPOS.map(x => "equipo-" + x), "equipo-banca");
+      if (id) btn.classList.add("equipo-" + id); else btn.classList.add("equipo-banca");
     }
     function nuevaPalabra() {
       const usadas = (latestState && latestState.mimeUsadas) || [];
@@ -2140,43 +2385,66 @@
       });
     });
 
-    // ===== 100 DIJERON: X por equipo y turno =====
-    function strikesEquipo(d, t) {
-      const v = Number(d && (t === "A" ? d.strikesA : d.strikesB));
+    // ===== 100 DIJERON: X por lado del enfrentamiento y turno =====
+    // strikesA = lado izquierdo, strikesB = lado derecho (campos de antes).
+    function strikesEquipo(d, lado) {
+      const campo = lado === "der" ? "strikesB" : "strikesA";
+      const v = Number(d && d[campo]);
       if (d && (d.strikesA !== undefined || d.strikesB !== undefined)) return Number.isFinite(v) ? Math.min(3, Math.max(0, v)) : 0;
       // Compatibilidad con partidas viejas: el contador único era del equipo en turno.
-      return (d && d.activeTeam || "A") === t ? Math.min(3, Math.max(0, Number(d && d.strikes) || 0)) : 0;
+      return ladoActivoDe(d) === lado ? Math.min(3, Math.max(0, Number(d && d.strikes) || 0)) : 0;
     }
+    const ladoDeEquipo = (d, equipo) => {
+      if (equipo === "izq" || equipo === "der") return equipo;
+      const id = normalizarEquipo(equipo), e = enfrentamientoDe(d);
+      return id === e.der ? "der" : id === e.izq ? "izq" : ladoActivoDe(d);
+    };
     function textoX(n) { const x = Math.min(3, Math.max(0, Number(n) || 0)); return x ? "❌".repeat(x) : "Sin X"; }
     function pintarTurnoX(d) {
-      const a = d.activeTeam || "A", nombre = (t) => t === "A" ? (d.teamA || "Equipo 1") : (d.teamB || "Equipo 2");
-      ["A", "B"].forEach(t => {
-        const el = document.getElementById("strikes" + t);
-        if (el) el.innerHTML = strikesEquipo(d, t) ? textoX(strikesEquipo(d, t)) : '<span class="sin-x">Sin X</span>';
+      const activo = ladoActivoDe(d);
+      [["izq", "strikesA"], ["der", "strikesB"]].forEach(([lado, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = strikesEquipo(d, lado) ? textoX(strikesEquipo(d, lado)) : '<span class="sin-x">Sin X</span>';
       });
       const btnHost = document.getElementById("btnTacheHost");
-      if (btnHost) { const lleno = strikesEquipo(d, a) >= 3; btnHost.disabled = lleno; btnHost.textContent = lleno ? "❌ Ya son 3 X" : "❌ Tache"; }
+      if (btnHost) { const lleno = strikesEquipo(d, activo) >= 3; btnHost.disabled = lleno; btnHost.textContent = lleno ? "❌ Ya son 3 X" : "❌ Tache"; }
       const caja = document.getElementById("hostTurnoX");
       if (caja) {
         caja.replaceChildren();
         const titulo = document.createElement("div");
-        titulo.textContent = `▶️ Turno actual: ${nombre(a)}`;
+        titulo.textContent = `⚔️ ${nombreEquipoDe(d, equipoDelLado(d, "izq"))} vs ${nombreEquipoDe(d, equipoDelLado(d, "der"))} · ▶️ Turno: ${nombreEquipoDe(d, equipoActivoDe(d))}`;
         const equipos = document.createElement("div"); equipos.className = "equipos-x";
-        ["A", "B"].forEach(t => {
-          const div = document.createElement("div"); div.className = `equipo-x ${t === a ? "activo" : ""}`;
-          div.innerHTML = `<div>${t === a ? "▶️ " : ""}${esc(nombre(t))}</div><div style="font-size:1.3rem;">${textoX(strikesEquipo(d, t))}</div>`;
+        ["izq", "der"].forEach(lado => {
+          const equipo = equipoDelLado(d, lado);
+          const div = document.createElement("div"); div.className = `equipo-x ${lado === activo ? "activo" : ""}`;
+          div.style.borderTop = `4px solid ${COLORES_EQUIPO[equipo]}`;
+          div.innerHTML = `<div>${lado === activo ? "▶️ " : ""}${esc(nombreEquipoDe(d, equipo))} (${conteoEquipo(d, equipo)}/${CUPO_EQUIPO})</div><div style="font-size:1.3rem;">${textoX(strikesEquipo(d, lado))}</div>`;
           const fila = document.createElement("div"); fila.className = "row"; fila.style.justifyContent = "center";
-          const btnMasX = crearBoton(strikesEquipo(d, t) >= 3 ? "❌ Ya son 3 X" : "❌ +X", "btn-danger btn-mini", () => window.addStrike(t));
-          btnMasX.disabled = strikesEquipo(d, t) >= 3;
+          const btnMasX = crearBoton(strikesEquipo(d, lado) >= 3 ? "❌ Ya son 3 X" : "❌ +X", "btn-danger btn-mini", () => window.addStrike(lado));
+          btnMasX.disabled = strikesEquipo(d, lado) >= 3;
           fila.append(
             btnMasX,
-            crearBoton("−X", "btn-mini", () => window.quitarStrike(t)),
-            crearBoton("Limpiar X", "btn-mini", () => window.clearStrikes(t))
+            crearBoton("−X", "btn-mini", () => window.quitarStrike(lado)),
+            crearBoton("Limpiar X", "btn-mini", () => window.clearStrikes(lado))
           );
           div.append(fila); equipos.append(div);
         });
         caja.append(titulo, equipos);
       }
+    }
+    // Equipos en espera (y banca) con integrantes y cupo: SOLO conductor.
+    // La proyección es para que todos vean el juego, limpia, sin listas.
+    function pintarEquiposEspera(d) {
+      const e = enfrentamientoDe(d);
+      const fila = (titulo, equipo, clase) => {
+        const miembros = equipo ? miembrosEquipo(d, equipo) : jugadoresVisibles(d).filter(([, v]) => !normalizarEquipo(v.team));
+        const nombres = miembros.map(([, v]) => v.name || "").filter(Boolean).join(", ");
+        return `<div class="fila-equipo ${clase || ""}"><span>${esc(titulo)}${equipo ? ` (${miembros.length}/${CUPO_EQUIPO})` : ` (${miembros.length})`}${nombres ? `: ${esc(nombres)}` : ""}</span><span>${clase === "jugando" ? "⚔️ Jugando" : "⏳ Espera"}</span></div>`;
+      };
+      const html = `<strong>👥 Equipos de 100 Mexicanos</strong>`
+        + EQUIPOS.map(id => fila(nombreEquipoDe(d, id), id, id === e.izq || id === e.der ? "jugando" : "")).join("")
+        + fila("🪑 Banca", "", "");
+      ["equiposEsperaHost"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
     }
     // ===== LOTERÍA: tiras que siguen la última carta + tablero propio =====
     function pintarTirasLoteria(called) {
@@ -2196,7 +2464,9 @@
       const html = `<h3>🃏 Rondas ganadas de Lotería</h3>` + (ganadores.length
         ? ganadores.map((g, i) => `<div class="fila-ganador"><span>${["🥇", "🥈", "🥉"][i] || "•"} ${esc(g.name)}</span><span>${g.rondas} ronda${g.rondas === 1 ? "" : "s"}</span></div>`).join("")
         : `<div class="muted" style="text-align:center;">Todavía nadie gana una ronda. Este tablero es solo de lotería y no se mezcla con el podio general.</div>`);
-      ["playerLoteriaGanadores", "boardLoteriaGanadores", "hostLoteriaGanadores"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+      ["playerLoteriaGanadores", "hostLoteriaGanadores"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
+      const tableroBoard = document.getElementById("boardLoteriaGanadores");
+      if (tableroBoard) { tableroBoard.innerHTML = ganadores.length ? html : ""; tableroBoard.style.display = ganadores.length ? "" : "none"; }
     }
     // Limpia SOLO lotería: tablero de rondas ganadas y sus entradas en el
     // historial de la noche. No toca puntos generales ni otros juegos.
@@ -2222,8 +2492,9 @@
       // Botones de la vista Conductor
       document.getElementById("winnerQuickBomb").replaceChildren();
             if (!d) return;
-      const game = d.game || "100", a = d.activeTeam || "A", otro = a === "A" ? "B" : "A", pot = d.pot || 0;
-      const nombre = (t) => t === "A" ? (d.teamA || "Equipo 1") : (d.teamB || "Equipo 2");
+      const game = d.game || "100", ladoActivo = ladoActivoDe(d), ladoOtro = otroLado(ladoActivo), pot = d.pot || 0;
+      const a = equipoActivoDe(d), otro = otroEquipoDe(d);
+      const nombre = (t) => nombreEquipoDe(d, t);
       if (game === "bomb") document.getElementById("winnerQuickBomb").append(...castigosPendientes(d));
       document.getElementById("barraTitulo").textContent = controlesDe(game).titulo;
       const turno = document.getElementById("turnSwitchBtn"), bote = document.getElementById("botonBote"), robo = document.getElementById("botonRobo");
@@ -2232,25 +2503,25 @@
       bote.style.display = robo.style.display = pot ? "" : "none";
       if (!visible) return;
 
+      pintarPreguntaPresentador(d);
       pintarMimica(d);
       pintarRespuestas(d);
       document.getElementById("barraPremios").replaceChildren(...castigosPendientes(d));
       const acciones = [], add = (t, c, fn) => { const b = crearBoton(t, c, fn); acciones.push(b); return b; };
       if (game === "100") {
+        // Orden de uso al presentar: liberar botón → respuestas (abajo)
+        // / tache → turno → bote o robo → otra pregunta. Acomodar qué
+        // equipos juegan es del conductor, aquí no va.
         if (d.campeon) add("🔄 Nueva partida (3 de 5)", "btn-danger", () => window.resetScores());
-        const infoX = document.createElement("div");
-        infoX.style.cssText = "flex:1 1 100%; font-weight:900; padding:6px 2px;";
-        infoX.textContent = `▶️ Turno: ${nombre(a)} · ${nombre("A")}: ${textoX(strikesEquipo(d, "A"))} · ${nombre("B")}: ${textoX(strikesEquipo(d, "B"))}`;
-        acciones.push(infoX);
+        if (d.buzzerWinner) add("🔓 Liberar botón", "btn-warn", () => window.resetBuzz());
+        const btnTache = add(strikesEquipo(d, ladoActivo) >= 3 ? `❌ ${nombre(a)} ya tiene 3 X` : `❌ Tache a ${nombre(a)}`, "btn-danger", () => window.addStrike());
+        btnTache.disabled = strikesEquipo(d, ladoActivo) >= 3;
+        add("Limpiar X de ambos", "btn-mini", () => window.clearStrikes());
         colorEquipo(add(`Turno: ${nombre(a)} 🔁`, "", () => window.swapTurn()), a);
-        const btnTache = add(strikesEquipo(d, a) >= 3 ? `❌ ${nombre(a)} ya tiene 3 X` : `❌ Tache a ${nombre(a)}`, "btn-danger", () => window.addStrike());
-        btnTache.disabled = strikesEquipo(d, a) >= 3;
-        add("Limpiar X de ambos", "", () => window.clearStrikes());
         if (pot) {
           colorEquipo(add(`🏆 Dar ${pot} a ${nombre(a)}`, "", () => window.awardPotToActive()), a);
           colorEquipo(add(`⚡ Robo: ${nombre(otro)}`, "", () => window.stealPot()), otro);
         }
-        if (d.buzzerWinner) add("🔓 Liberar botón", "btn-warn", () => window.resetBuzz());
         add("➡️ Otra pregunta", "btn-primary", () => window.randomQuestion());
       } else if (game === "loteria") {
         add(autoLoteriaActive ? "⏹️ Parar automático" : `⏱️ Automático (${tiempoConfigurado(d, "loteria")} s)`, "btn-warn", () => window.toggleAutoLoteria());
@@ -2263,14 +2534,13 @@
           add(`${tipoLoteria === "clasica" ? "✅ " : ""}🇲🇽 Clásica`, "", () => window.elegirLoteria("clasica"));
           add(`${tipoLoteria === "navidad" ? "✅ " : ""}🎄 Navidad`, "btn-danger", () => window.elegirLoteria("navidad"));
         }
-        add("🧹 Limpiar historial de lotería", "btn-mini", () => window.limpiarHistorialLoteria());
       } else if (game === "bomb") {
         add("💣 Iniciar", "btn-warn", () => window.startRandomBomb());
         add("🎲 Tema", "btn-primary", () => window.randomBombPrompt());
         if (d.bombEndAt > Date.now()) add("⏹️ Parar", "", () => window.stopBomb());
         const etiquetaCel = document.createElement("div");
         etiquetaCel.style.cssText = "flex:1 1 100%; font-weight:900;";
-        etiquetaCel.textContent = d.bombCelularKey ? `📱 La bomba sale en el celular de ${d.bombCelularName || d.bombCelularKey}. Toca otro nombre para moverla:` : "📱 Elige en qué celular sale la bomba:";
+        etiquetaCel.textContent = d.bombCelularKey ? `📱 La bomba se ve en el celular de ${d.bombCelularName || d.bombCelularKey} (se pasa de mano en mano). Toca otro nombre para moverla:` : "📱 Elige en qué celular se ve la bomba:";
         acciones.push(etiquetaCel);
         jugadoresVisibles(d).forEach(([k, v]) => add(`${d.bombCelularKey === k ? "✅ " : "📱 "}${v.name || k}`, d.bombCelularKey === k ? "btn-ok btn-mini" : "btn-mini", () => window.elegirCelularBomba(k)));
       } else if (game === "impostor") {
@@ -2308,11 +2578,78 @@
       }
       // Globales imprescindibles, separados y chiquitos al final
       add("🏆 Podio", "btn-mini", () => window.verPodio(true));
-      add("👥 Jugadores", "btn-mini", () => window.verJugadores());
       document.getElementById("barraAcciones").replaceChildren(...acciones);
       pintarRevisionBasta(d);
       pintarGanadoresWho(d);
       document.getElementById("barraRespuesta").style.display = game === "100" ? "flex" : "none";
+    }
+    // Lo primero del presentador: la pregunta/tema/carta que va a leer
+    // en grande, y debajo el estado del juego. Solo información: los
+    // controles van en los botones, y lo administrativo (acomodar
+    // equipos, renombrar, mover jugadores) es del conductor.
+    function pintarPreguntaPresentador(d) {
+      const caja = document.getElementById("barraPregunta");
+      if (!caja) return;
+      const game = d.game || "100", nombre = (t) => nombreEquipoDe(d, t);
+      let etiqueta = "", texto = "", estado = "";
+      if (game === "100") {
+        const q = d.customQuestion || QUESTIONS[(d.qGlobalIndex ?? 0) % QUESTIONS.length];
+        const izq = equipoDelLado(d, "izq"), der = equipoDelLado(d, "der"), a = equipoActivoDe(d);
+        etiqueta = `🎤 Lee la pregunta · ${audienceText(d.audience || "both")}`;
+        texto = q.q;
+        estado = `⚔️ ${nombre(izq)} ${d.scoreA || 0} — ${d.scoreB || 0} ${nombre(der)}`
+          + ` · X: ${nombre(izq)} ${textoX(strikesEquipo(d, "izq"))} / ${nombre(der)} ${textoX(strikesEquipo(d, "der"))}`
+          + ` · 🏆 Bote: ${d.pot || 0} pts`
+          + (d.buzzerWinner ? ` · 🚨 Respondió: ${d.buzzerWinner.name || ""}` : "")
+          + (d.campeon ? ` · 🏆 Campeón: ${nombre(d.campeon)}` : "");
+      } else if (game === "loteria") {
+        const called = Array.isArray(d.loteriaCalled) ? d.loteriaCalled : [];
+        const ganador = loteriaGanador(d);
+        etiqueta = `🃏 Carta cantada · ${loteriaModeText(d.loteriaMode || "classic")}${tipoLoteria === "navidad" ? " · 🎄 Navidad" : ""}`;
+        texto = d.loteriaStarted ? (d.loteriaCurrent || "…") : "Listo para iniciar la ronda";
+        estado = `Cartas cantadas: ${called.length} / ${LOTERIA_DECK.length}` + (ganador ? ` · 🏆 Ganó: ${ganador.name || ""}` : "");
+      } else if (game === "bomb") {
+        const activa = (d.bombEndAt || 0) > Date.now(), exploto = !!(d.bombEndAt && d.bombEndAt <= Date.now());
+        etiqueta = "💣 Tema: di una palabra de…";
+        texto = d.bombPrompt || BOMB_PROMPTS[0];
+        const infoCastigo = d.bombCastigoInfo && d.bombCastigoInfo.ronda === d.bombEndAt ? d.bombCastigoInfo : null;
+        estado = activa ? "💣 ¡Bomba activa!" + (d.bombCelularKey ? ` · 📱 Se ve en el celular de ${d.bombCelularName || d.bombCelularKey}` : " · 📱 Elige abajo en qué celular se ve")
+          : exploto && infoCastigo ? `✅ Se le quitaron ${Math.abs(infoCastigo.pts)} puntos a ${infoCastigo.name || infoCastigo.key}`
+          : exploto ? "💥 ¡BOOM! Elige abajo a quién le explotó y quítale puntos"
+          : "En espera de iniciar" + (d.bombCelularKey ? ` · 📱 Se ve en el celular de ${d.bombCelularName || d.bombCelularKey}` : " · 📱 Elige abajo en qué celular se ve");
+      } else if (game === "impostor") {
+        const votos = Object.keys(d.impostorVotos || {}).length, total = (d.impostorJugadores || []).length;
+        etiqueta = "🕵️ El Impostor";
+        texto = d.impostorRevealed ? "Resultado revelado" : d.impostorKey ? "Den sus pistas y voten" : "Reparte los papeles para empezar";
+        estado = d.impostorKey ? `Votos: ${votos} / ${total}` : "Cada quien verá su papel en su celular";
+      } else if (game === "whoami") {
+        const lista = ganadoresWho(d);
+        etiqueta = "🎭 Lee la pista";
+        texto = d.whoAmIHint || WHO_AM_I[0].hint;
+        estado = `🤫 Respuesta (no la digas): ${d.whoAmIAnswer || "—"} · Ganadores: ${lista.length}`
+          + (lista.length ? ` · Siguiente gana +${puntosWhoAmI(lista.length + 1)}` : " · El primero gana +20");
+      } else if (game === "basta") {
+        const restante = Math.max(0, Math.ceil(bastaRestanteMs(d) / 1000));
+        const terminados = Object.keys(d.bastaTerminados || {}).length;
+        etiqueta = `🔤 ¡Basta! · Letra ${d.bastaLetter || "A"}`;
+        texto = (d.bastaCats || []).join(" · ") || d.bastaCategory || "Nueva ronda para empezar";
+        estado = d.bastaRonda
+          ? (restante > 0 ? `⏱️ Quedan ${restante} s · ${terminados} ya terminaron` : "⏰ Tiempo terminado: revisa y da los puntos")
+          : "Toca 🎲 Nueva ronda para empezar";
+      } else if (game === "mime") {
+        const players = d.players || {}, actor = players[d.mimeActorKey];
+        const restante = Math.max(0, Math.ceil(((d.mimeEndAt || 0) - Date.now()) / 1000));
+        etiqueta = "🎬 Palabra a actuar (solo tú la ves)";
+        texto = actor ? (d.mimePrompt || "") : "Elige quién va a actuar";
+        estado = actor
+          ? `🎭 Imitador: ${actor.name || d.mimeActorKey} · Aciertos: ${d.mimeCount || 0}` + (restante > 0 ? ` · ⏱️ ${restante} s` : "")
+          : "El imitador no debe ver esta pantalla";
+      }
+      caja.replaceChildren();
+      const e = document.createElement("div"); e.className = "barra-pregunta-etiqueta"; e.textContent = etiqueta;
+      const t = document.createElement("div"); t.className = "barra-pregunta-texto"; t.textContent = texto;
+      const st = document.createElement("div"); st.className = "barra-estado"; st.textContent = estado;
+      caja.append(e, t, st);
     }
     // Respuestas que solo ve el presentador
     let verRespuestas = true;
@@ -2354,9 +2691,9 @@
       const navidad = game === "loteria" && tipoLoteria === "navidad";
       const [a, b, c, c1, c2, titulo] = navidad ? ["🎅", "🎄", "🎁", "#b91c1c", "#15803d", "Lotería de Navidad"] : PORTADAS[game] || PORTADAS["100"];
       const clave = navidad ? "navidad" : game;
-      ["portadaBoard", "portadaPlayer"].forEach(id => {
+      ["portadaPlayer"].forEach(id => {
         const el = document.getElementById(id);
-        if (el.dataset.game === clave) return;
+        if (!el || el.dataset.game === clave) return;
         el.dataset.game = clave; el.style.setProperty("--c1", c1); el.style.setProperty("--c2", c2);
         el.innerHTML = `<div class="iconos"><span>${a}</span><span>${b}</span><span>${c}</span></div><strong>${titulo}</strong>`;
       });
@@ -2634,7 +2971,7 @@
     });
 
     // ===== JUGADORES, ENTRADA, REGLAS, ANUNCIOS =====
-    let adminJugadores = false, equipoElegido = "", estabaDentro = false, entradaManual = false;
+    let adminJugadores = false, equipoElegido = null, estabaDentro = false, entradaManual = false, saliendoJugador = false, ultimoRegistroEn = 0;
     function fichaHTML() {
       const f = localStorage.getItem("ficha") || "";
       if (!f) return '<div class="frijol-chip"></div>';
@@ -2651,11 +2988,12 @@
       return id;
     }
     function datosPresencia() {
+      if (saliendoJugador) return null;
       const reg = registroEnSala();
       const name = (reg && reg.name) || (isHostUnlocked ? (getPlayerName() || "Conductor") : "");
       if (!name) return null;
-      const team = (reg && equipoValido(reg.team) && reg.team) || document.getElementById("playerTeam").value || localStorage.getItem("myPlayerTeam") || "";
-      return { name, team: equipoValido(team) ? team : "", rol: isHostUnlocked ? "conductor" : "jugador", conectado: true, ts: Date.now() };
+      const team = miEquipoActual(latestState);
+      return { name, team, rol: isHostUnlocked ? "conductor" : "jugador", conectado: true, salidaManual: false, ts: Date.now() };
     }
     // OJO: marcarPresencia se llama en CADA render (sincronizarYo). Si escribe
     // siempre, la escritura dispara onValue -> render -> escritura... y la
@@ -2666,6 +3004,7 @@
     let presenciaFirma = "", presenciaEscritaEn = 0;
     function marcarPresencia() {
       try {
+        if (saliendoJugador) return;
         const datos = datosPresencia();
         const firma = datos ? [currentRoom, datos.name, datos.team, datos.rol].join("|") : "sin-nombre";
         if (presenciaRef && presenciaSala === currentRoom && firma === presenciaFirma && Date.now() - presenciaEscritaEn < 20000) return;
@@ -2679,7 +3018,7 @@
         if (esNueva) onDisconnect(presenciaRef).update({ conectado: false, salioEn: serverTimestamp() });
         presenciaFirma = firma; presenciaEscritaEn = Date.now();
         update(presenciaRef, datos);
-        if (!presenciaTimer) presenciaTimer = setInterval(() => { const d = datosPresencia(); if (presenciaRef && d) { presenciaEscritaEn = Date.now(); update(presenciaRef, { conectado: true, ts: Date.now(), rol: d.rol, name: d.name, team: d.team }); } }, 25000);
+        if (!presenciaTimer) presenciaTimer = setInterval(() => { const d = datosPresencia(); if (presenciaRef && d) { presenciaEscritaEn = Date.now(); update(presenciaRef, { conectado: true, salidaManual: false, ts: Date.now(), rol: d.rol, name: d.name, team: d.team }); } }, 25000);
       } catch {}
     }
     window.addEventListener("pagehide", () => {
@@ -2697,8 +3036,8 @@
     // de la lista) y jugadores viejos sin ningún registro de presencia se
     // siguen viendo hasta que entren una vez con esta versión.
     const GRACIA_SALIDA_MS = 15000, PRESENCIA_FRESCA_MS = 90000;
-    function jugadorVisible(d, key, v, ahora = Date.now()) {
-      if (key === safeKey(getPlayerName())) return true; // yo, aunque mi presencia aún no llegue
+    function jugadorVisible(d, key, v, ahora = Date.now(), sinExcepcionYo = false) {
+      if (!sinExcepcionYo && !saliendoJugador && key === safeKey(getPlayerName())) return true; // yo, aunque mi presencia aún no llegue
       const nombre = safeKey((v && v.name) || key);
       const registros = Object.values((d && d.presencia) || {}).filter(x => x && x.name && safeKey(x.name) === nombre);
       if (!registros.length) return true; // jugador de antes, sin presencia: no romper la partida
@@ -2706,21 +3045,32 @@
       // quedó "conectado" no lo mantiene en la lista tras salir del actual.
       const ultimaSalida = Math.max(0, ...registros.map(x => Number(x.salioEn) || 0));
       if (registros.some(x => x.conectado && (Number(x.ts) || 0) >= ultimaSalida && (!x.ts || ahora - Number(x.ts) < PRESENCIA_FRESCA_MS))) return true;
+      // Salida manual (botón 🚪): desaparece y libera su lugar al instante,
+      // sin la gracia de recarga.
+      const salidaManual = Math.max(0, ...registros.filter(x => x.salidaManual).map(x => Number(x.salioEn) || 0));
+      if (salidaManual && salidaManual >= ultimaSalida) return false;
       return ultimaSalida > 0 && ahora - ultimaSalida < GRACIA_SALIDA_MS;
     }
     const jugadoresVisibles = (d) => Object.entries((d && d.players) || {}).filter(([k, v]) => jugadorVisible(d, k, v));
+    // Cupo de un equipo: personas visibles (conectadas o en gracia de
+    // recarga) en ese equipo. Sin la excepción de "yo" para que la
+    // cuenta sea la misma en todos los celulares y en la transacción.
+    const miembrosEquipo = (d, equipo) => jugadoresVisibles(d).filter(([k, v]) => normalizarEquipo(v.team) === equipo && jugadorVisible(d, k, v, Date.now(), true));
+    const conteoEquipo = (d, equipo, excluirKey = "") => !equipo ? 0
+      : Object.entries((d && d.players) || {}).filter(([k, v]) => k !== excluirKey && normalizarEquipo(v.team) === equipo && jugadorVisible(d, k, v, Date.now(), true)).length;
     // Lista para el conductor: une presencia real con jugadores registrados.
     function listaConectados(d) {
       const porNombre = new Map();
       Object.entries((d && d.players) || {}).forEach(([k, v]) => {
-        if (v && v.name) porNombre.set(safeKey(v.name), { key: k, name: v.name, team: v.team || "", points: v.points || 0, conectado: false, rol: "jugador" });
+        if (v && v.name) porNombre.set(safeKey(v.name), { key: k, name: v.name, team: normalizarEquipo(v.team), points: v.points || 0, conectado: false, rol: "jugador", deJugador: true });
       });
       Object.values((d && d.presencia) || {}).forEach((v) => {
         if (!v || !v.name) return;
-        const k = safeKey(v.name), prev = porNombre.get(k) || { key: k, name: v.name, team: v.team || "", points: 0, conectado: false, rol: "jugador" };
+        const k = safeKey(v.name), prev = porNombre.get(k) || { key: k, name: v.name, team: normalizarEquipo(v.team), points: 0, conectado: false, rol: "jugador" };
         // Conectado si la presencia lo marca y el latido no es muy viejo (salas viejas sin presencia: quedan como registrados).
+        // El equipo manda el registro del jugador (el conductor puede moverlo; la presencia tarda en enterarse).
         const fresco = !v.ts || (Date.now() - Number(v.ts)) < 90000;
-        porNombre.set(k, { ...prev, team: v.team || prev.team, conectado: prev.conectado || (!!v.conectado && fresco), rol: v.rol === "conductor" ? "conductor" : prev.rol });
+        porNombre.set(k, { ...prev, team: prev.deJugador ? prev.team : normalizarEquipo(v.team), conectado: prev.conectado || (!!v.conectado && fresco), rol: v.rol === "conductor" ? "conductor" : prev.rol });
       });
       return [...porNombre.values()].sort((a, b) => (b.conectado - a.conectado) || a.name.localeCompare(b.name));
     }
@@ -2730,7 +3080,7 @@
       const lista = listaConectados(d || {});
       const enLinea = lista.filter(x => x.conectado).length;
       titulo.textContent = `👥 Conectados: ${enLinea}`;
-      const nombreEquipo = (t) => t === "A" ? ((d && d.teamA) || "Equipo 1") : t === "B" ? ((d && d.teamB) || "Equipo 2") : "Sin equipo";
+      const nombreEquipo = (t) => nombreEquipoDe(d, t);
       caja.replaceChildren(...(lista.length ? lista.map((x) => {
         const fila = document.createElement("div"); fila.className = "conectado-fila";
         const izq = document.createElement("span");
@@ -2744,8 +3094,8 @@
       const el = document.getElementById("menuIdentidad"); if (!el) return;
       const reg = registroEnSala();
       const name = (reg && reg.name) || getPlayerName() || "Sin registrar";
-      const team = (reg && reg.team) || document.getElementById("playerTeam").value || localStorage.getItem("myPlayerTeam") || "";
-      const nombreEquipo = team === "A" ? ((d && d.teamA) || "Equipo 1") : team === "B" ? ((d && d.teamB) || "Equipo 2") : "sin equipo";
+      const team = miEquipoActual(d);
+      const nombreEquipo = team ? nombreEquipoDe(d, team) : "sin equipo / banca";
       el.textContent = `${isHostUnlocked ? "🎛️ Eres el conductor" : "📱 Eres jugador"} · Sala ${currentRoom} · ${name} · ${nombreEquipo}`;
     }
     const pinActual = () => (latestState && Number(latestState.pinVersion) >= PIN_VERSION && latestState.pin) ? String(latestState.pin) : HOST_PIN;
@@ -2766,9 +3116,11 @@
         const fila = document.createElement("div"); fila.className = "host-row";
         const nombre = document.createElement("strong"); nombre.textContent = `${jugadorVisible(d, k, v) ? "🟢" : "⚪"} ${v.name || k}`;
         const equipo = document.createElement("select");
-        equipo.add(new Option("Sin equipo", "")); equipo.add(new Option(d.teamA || "Equipo 1", "A")); equipo.add(new Option(d.teamB || "Equipo 2", "B"));
-        equipo.value = v.team || "";
-        equipo.onchange = () => { equipo.blur(); set(getRoomRef(`players/${k}/team`), equipo.value); };
+        equipo.setAttribute("aria-label", `Equipo de ${v.name || k}`);
+        EQUIPOS.forEach(id => equipo.add(new Option(`${nombreEquipoDe(d, id)} (${conteoEquipo(d, id)}/${CUPO_EQUIPO})`, id)));
+        equipo.add(new Option("🪑 Sin equipo / banca", ""));
+        equipo.value = normalizarEquipo(v.team);
+        equipo.onchange = () => { const destino = equipo.value; equipo.blur(); window.moverJugador(k, destino); };
         const pts = document.createElement("input"); pts.type = "number"; pts.value = v.points || 0;
         pts.onchange = () => { const n = Number(pts.value) || 0; pts.blur(); set(getRoomRef(`players/${k}/points`), n); };
         const fuera = crearBoton("✖ Expulsar", "btn-danger btn-mini", () => {
@@ -2782,45 +3134,170 @@
       if (!lista.length) caja.textContent = "No hay jugadores.";
     }
 
-    // Registro de entrada POR SALA: nombre + equipo obligatorios antes de jugar.
-    // Un nombre guardado de otra sala (o de antes) no salta esta pantalla.
+    // El conductor acomoda jugadores entre equipos/banca, con cupo 5.
+    // Si el jugador está desconectado también se le reserva el lugar,
+    // para que al volver no quede un equipo de 6.
+    window.moverJugador = requireHost(async (key, destinoRaw) => {
+      const destino = normalizarEquipo(destinoRaw);
+      let resultado = null;
+      const res = await runTransaction(getRoomRef(), (cur) => {
+        resultado = null;
+        if (!cur || !(cur.players || {})[key]) { resultado = { ok: false }; return undefined; }
+        const jugador = cur.players[key];
+        if (normalizarEquipo(jugador.team) === destino) { resultado = { ok: true }; return undefined; }
+        const reserva = jugadorVisible(cur, key, jugador, Date.now(), true) ? 0 : 1;
+        if (destino && conteoEquipo(cur, destino, key) + reserva > CUPO_EQUIPO) { resultado = { ok: false, lleno: true }; return undefined; }
+        jugador.team = destino;
+        resultado = { ok: true };
+        return cur;
+      });
+      if (!res.committed && resultado && resultado.lleno) alert(`⚠️ ${nombreEquipoDe(latestState, destino)} ya está lleno (${CUPO_EQUIPO}/${CUPO_EQUIPO}). Mueve a alguien a banca u otro equipo primero.`);
+      if (latestState) renderState(latestState);
+    });
+
+    // 👥 Panel de equipos del jugador: ve todos los equipos y solo puede
+    // cambiarse a sí mismo (con el mismo cupo atómico). Mover a otros
+    // sigue siendo solo del conductor (moverJugador).
+    window.abrirEquipos = () => {
+      document.getElementById("pantallaEquipos").style.display = "block";
+      pintarPanelEquipos(latestState || {});
+    };
+    window.cerrarEquipos = () => { document.getElementById("pantallaEquipos").style.display = "none"; };
+    function pintarPanelEquipos(d) {
+      const caja = document.getElementById("listaEquiposJugador");
+      if (!caja) return;
+      const mi = miEquipoActual(d), e = enfrentamientoDe(d);
+      const fila = (equipo) => {
+        const miembros = equipo ? miembrosEquipo(d, equipo) : jugadoresVisibles(d).filter(([, v]) => !normalizarEquipo(v.team));
+        const n = miembros.length;
+        const esMio = mi === equipo;
+        const lleno = equipo && n >= CUPO_EQUIPO && !esMio;
+        const jugando = equipo && (equipo === e.izq || equipo === e.der);
+        const div = document.createElement("div");
+        div.className = `equipo-panel${esMio ? " mi-equipo" : ""}`;
+        const nombres = miembros.map(([, v]) => v.name || "").filter(Boolean).join(", ");
+        div.innerHTML = `<div class="fila"><span class="row" style="gap:8px;"><span class="punto-color" style="background:${equipo ? COLORES_EQUIPO[equipo] : "#475569"}"></span><strong>${esc(equipo ? nombreEquipoDe(d, equipo) : "🪑 Sin equipo / banca")}${equipo ? ` (${Math.min(n, CUPO_EQUIPO)}/${CUPO_EQUIPO})` : ` (${n})`}</strong></span><span>${esMio ? "✅ Tu equipo" : jugando ? "⚔️ Jugando" : equipo ? "⏳ Espera" : ""}</span></div>`
+          + `<div class="integrantes">${nombres ? esc(nombres) : "Nadie todavía"}</div>`;
+        const btn = document.createElement("button");
+        btn.className = "grande";
+        btn.style.marginTop = "8px";
+        if (esMio) { btn.textContent = "✅ Ya estás aquí"; btn.disabled = true; }
+        else if (lleno) { btn.textContent = `🔒 Lleno (${CUPO_EQUIPO}/${CUPO_EQUIPO})`; btn.disabled = true; }
+        else { btn.textContent = equipo ? `Cambiarme a ${nombreEquipoDe(d, equipo)}` : "Cambiarme a banca"; btn.onclick = () => window.cambiarMiEquipo(equipo); }
+        div.append(btn);
+        return div;
+      };
+      caja.replaceChildren(...EQUIPOS.map(fila), fila(""));
+    }
+    window.cambiarMiEquipo = async (destinoRaw) => {
+      const reg = registroEnSala();
+      const nombre = (reg && reg.name) || getPlayerName();
+      if (!nombre || !tieneRegistro(reg)) { alert("Primero entra con tu nombre y equipo."); return; }
+      const destino = normalizarEquipo(destinoRaw);
+      if (destino === miEquipoActual(latestState)) return;
+      const r = await registrarConCupo(nombre, destino);
+      if (!r.ok) {
+        if (r.lleno) alert(`⚠️ ${nombreEquipoDe(latestState, destino)} ya está lleno (${CUPO_EQUIPO}/${CUPO_EQUIPO}). Elige otro equipo o banca.`);
+        else alert("No se pudo cambiar de equipo. Revisa tu conexión e inténtalo otra vez.");
+        pintarPanelEquipos(latestState || {});
+        return;
+      }
+      ultimoRegistroEn = Date.now();
+      localStorage.setItem("myPlayerTeam", destino);
+      guardarRegistroSala(nombre, destino);
+      presenciaFirma = "";
+      marcarPresencia();
+      playTone("turno");
+      if (latestState) renderState(latestState);
+      pintarPanelEquipos(latestState || {});
+    };
+
+    // Registro de entrada POR SALA: nombre + equipo (o banca) obligatorios
+    // antes de jugar. Un nombre guardado de otra sala no salta esta pantalla.
     function claveRegistroSala() { return `registroSala:${currentRoom || "FAM4"}`; }
     function registroEnSala() { try { return JSON.parse(localStorage.getItem(claveRegistroSala()) || "null"); } catch { return null; } }
-    function guardarRegistroSala(name, team) { if (name && (team === "A" || team === "B")) localStorage.setItem(claveRegistroSala(), JSON.stringify({ name, team })); }
+    function guardarRegistroSala(name, team) { if (name) localStorage.setItem(claveRegistroSala(), JSON.stringify({ name, team: normalizarEquipo(team) })); }
     function borrarRegistroSala() { localStorage.removeItem(claveRegistroSala()); }
-    function equipoValido(t) { return t === "A" || t === "B"; }
+    function equipoValido(t) { return EQUIPOS.includes(normalizarEquipo(t)) || t === ""; }
+    const tieneRegistro = (reg) => !!(reg && reg.name && "team" in reg);
+    // Botones de equipo de la entrada: nombre, cupo (n/5) y "Lleno".
+    // Si el nombre escrito ya es de ese equipo, puede volver a entrar
+    // aunque se vea lleno (su lugar ya es suyo).
+    window.pintarEntradaEquipos = () => {
+      const d = latestState;
+      const nombre = (document.getElementById("entrarNombre").value || "").trim();
+      const miClave = nombre ? safeKey(nombre) : "";
+      EQUIPOS.forEach(id => {
+        const btn = document.getElementById("entrar" + id); if (!btn) return;
+        const n = conteoEquipo(d, id);
+        const yaEsMio = !!(miClave && d && (d.players || {})[miClave] && normalizarEquipo(d.players[miClave].team) === id
+          && jugadorVisible(d, miClave, d.players[miClave], Date.now(), true));
+        const lleno = n >= CUPO_EQUIPO && !yaEsMio;
+        btn.textContent = `${nombreEquipoDe(d, id)} (${Math.min(n, CUPO_EQUIPO)}/${CUPO_EQUIPO})${lleno ? " · Lleno" : yaEsMio && n >= CUPO_EQUIPO ? " · tu equipo" : ""}`;
+        btn.disabled = lleno;
+        btn.classList.toggle("elegido", equipoElegido === id);
+      });
+      const banca = document.getElementById("entrarBanca");
+      if (banca) {
+        const enBanca = jugadoresVisibles(d || {}).filter(([, v]) => !normalizarEquipo(v.team)).length;
+        banca.textContent = `🪑 Sin equipo / banca (${enBanca})`;
+        banca.classList.toggle("elegido", equipoElegido === "");
+      }
+    };
     function prellenarEntrada() {
       const reg = registroEnSala();
       const nombre = (reg && reg.name) || localStorage.getItem("myPlayerName") || "";
       const input = document.getElementById("entrarNombre");
       if (nombre && !input.value && document.activeElement !== input) input.value = nombre;
-      const team = (reg && reg.team) || localStorage.getItem("myPlayerTeam") || "";
-      if (!equipoElegido && equipoValido(team)) window.elegirEquipo(team);
+      if (equipoElegido === null) {
+        const team = tieneRegistro(reg) ? normalizarEquipo(reg.team)
+          : localStorage.getItem("myPlayerTeam") !== null ? normalizarEquipo(localStorage.getItem("myPlayerTeam")) : null;
+        if (team !== null) equipoElegido = team;
+      }
       document.getElementById("entrarSala").value = currentRoom;
+      window.pintarEntradaEquipos();
     }
     // Muestra la entrada de inmediato (sin esperar datos) si falta registro en esta sala.
     function mostrarEntradaSiFalta() {
       if (isHostUnlocked) return;
-      const reg = registroEnSala();
-      if (reg && reg.name && equipoValido(reg.team)) return;
+      if (tieneRegistro(registroEnSala())) return;
       prellenarEntrada();
       document.getElementById("pantallaEntrar").style.display = "block";
       document.getElementById("cerrarEntrar").style.display = "none";
     }
+    let avisoBancaPorCupo = "";
     function sincronizarYo(d) {
       const reg = registroEnSala();
       const nombreBuscado = (reg && reg.name) || localStorage.getItem("myPlayerName") || "";
-      const yo = (d.players || {})[safeKey(nombreBuscado)];
-      const dentro = !!(reg && reg.name && equipoValido(reg.team) && yo && yo.name && equipoValido(yo.team));
+      const miClave = safeKey(nombreBuscado);
+      const yo = (d.players || {})[miClave];
+      const dentro = !!(tieneRegistro(reg) && yo && yo.name);
       if (dentro) {
         estabaDentro = true;
+        // Volví y mi equipo se llenó mientras no estaba: entro en banca
+        // (con aviso) en vez de quedar como sexto. Solo si yo no estaba
+        // visible ya ocupando mi lugar.
+        const miTeam = normalizarEquipo(yo.team);
+        if (miTeam && !saliendoJugador && !jugadorVisible(d, miClave, yo, Date.now(), true)
+            && conteoEquipo(d, miTeam, miClave) >= CUPO_EQUIPO && avisoBancaPorCupo !== `${currentRoom}:${miClave}:${miTeam}`) {
+          avisoBancaPorCupo = `${currentRoom}:${miClave}:${miTeam}`;
+          runTransaction(getRoomRef(), (cur) => {
+            if (!cur || !(cur.players || {})[miClave]) return undefined;
+            if (normalizarEquipo(cur.players[miClave].team) !== miTeam) return undefined;
+            if (conteoEquipo(cur, miTeam, miClave) < CUPO_EQUIPO) return undefined;
+            cur.players[miClave].team = "";
+            return cur;
+          }).then((res) => {
+            if (res.committed) alert(`⚠️ ${nombreEquipoDe(d, miTeam)} se llenó mientras no estabas, así que entraste en banca. Tus puntos se conservan; elige otro equipo con lugar desde el menú ☰.`);
+          }).catch(() => {});
+        }
         document.getElementById("playerName").value = yo.name;
-        document.getElementById("playerTeam").value = yo.team;
+        document.getElementById("playerTeam").value = normalizarEquipo(yo.team);
         localStorage.setItem("myPlayerName", yo.name);
-        localStorage.setItem("myPlayerTeam", yo.team);
+        localStorage.setItem("myPlayerTeam", normalizarEquipo(yo.team));
         guardarRegistroSala(yo.name, yo.team);
         marcarPresencia();
-      } else if (estabaDentro && !yo) {
+      } else if (estabaDentro && !yo && !saliendoJugador && Date.now() - ultimoRegistroEn > 8000) {
         estabaDentro = false;
         borrarRegistroSala();
         localStorage.removeItem("myPlayerName"); localStorage.removeItem("myPlayerTeam");
@@ -2829,26 +3306,38 @@
         document.getElementById("avisoEntrar").textContent = "El conductor te sacó de la partida. Si vas a jugar, entra otra vez.";
         soltarPresencia();
       }
-      document.getElementById("entrarA").textContent = d.teamA || "Equipo 1";
-      document.getElementById("entrarB").textContent = d.teamB || "Equipo 2";
       document.getElementById("entrarSala").value = currentRoom;
-      if (!dentro && !isHostUnlocked) prellenarEntrada();
+      if (!dentro && !isHostUnlocked) prellenarEntrada(); else window.pintarEntradaEquipos();
       const mostrar = entradaManual || (!isHostUnlocked && !dentro);
       document.getElementById("pantallaEntrar").style.display = mostrar ? "block" : "none";
       document.getElementById("cerrarEntrar").style.display = (entradaManual && (dentro || isHostUnlocked)) ? "" : "none";
     }
-    window.abrirEntrada = () => { entradaManual = true; document.getElementById("entrarNombre").value = getPlayerName(); const t = document.getElementById("playerTeam").value || localStorage.getItem("myPlayerTeam") || ""; if (equipoValido(t)) window.elegirEquipo(t); if (latestState) renderState(latestState); else { prellenarEntrada(); document.getElementById("pantallaEntrar").style.display = "block"; } };
-    window.cerrarEntrada = () => { const reg = registroEnSala(); if (!isHostUnlocked && !(reg && reg.name && equipoValido(reg.team))) return alert("Para jugar escribe tu nombre y elige equipo."); entradaManual = false; if (latestState) renderState(latestState); else document.getElementById("pantallaEntrar").style.display = "none"; };
-    window.elegirEquipo = (t) => { equipoElegido = t; ["A", "B"].forEach(x => document.getElementById("entrar" + x).classList.toggle("elegido", x === t)); };
-    window.cambiarSala = (v) => { document.getElementById("roomInput").value = v; estabaDentro = false; window.connectRoom(); };
+    window.abrirEntrada = () => {
+      entradaManual = true;
+      document.getElementById("entrarNombre").value = getPlayerName();
+      const reg = registroEnSala();
+      equipoElegido = tieneRegistro(reg) ? normalizarEquipo(reg.team) : normalizarEquipo(document.getElementById("playerTeam").value || localStorage.getItem("myPlayerTeam") || "");
+      if (latestState) renderState(latestState);
+      else { prellenarEntrada(); document.getElementById("pantallaEntrar").style.display = "block"; }
+    };
+    window.cerrarEntrada = () => { if (!isHostUnlocked && !tieneRegistro(registroEnSala())) return alert("Para jugar escribe tu nombre y elige equipo o banca."); entradaManual = false; if (latestState) renderState(latestState); else document.getElementById("pantallaEntrar").style.display = "none"; };
+    window.elegirEquipo = (t) => {
+      const id = normalizarEquipo(t);
+      const btn = document.getElementById(id ? "entrar" + id : "entrarBanca");
+      if (btn && btn.disabled) { alert(`⚠️ ${nombreEquipoDe(latestState, id)} ya está lleno (${CUPO_EQUIPO}/${CUPO_EQUIPO}). Elige otro equipo o banca.`); return; }
+      equipoElegido = id;
+      window.pintarEntradaEquipos();
+    };
+    window.cambiarSala = (v) => { document.getElementById("roomInput").value = v; estabaDentro = false; equipoElegido = null; window.connectRoom(); };
     window.entrarJuego = async () => {
       const nombre = document.getElementById("entrarNombre").value.trim();
-      if (!safeKey(nombre) || !nombre) return alert("Escribe tu nombre.");
-      if (!equipoElegido) return alert("Elige tu equipo.");
+      if (!nombre) return alert("Escribe tu nombre.");
+      if (equipoElegido === null) return alert("Elige tu equipo o entra en banca.");
       document.getElementById("playerName").value = nombre;
       document.getElementById("playerTeam").value = equipoElegido;
-      entradaManual = false; estabaDentro = false;
-      await window.registerPlayer();
+      const ok = await window.registerPlayer();
+      if (ok) { entradaManual = false; estabaDentro = true; if (latestState) renderState(latestState); }
+      else { entradaManual = true; document.getElementById("pantallaEntrar").style.display = "block"; window.pintarEntradaEquipos(); }
     };
     window.soyConductor = () => { if (window.openHostAuth()) { entradaManual = false; if (latestState) renderState(latestState); } };
     window.verReglas = () => {
@@ -2860,8 +3349,13 @@
     function pintarAyuda(d) {
       const g = d.game || "100", gana = loteriaTerminada(d);
       const textos = {
-        "100": "👉 Si sabes la respuesta, toca ¡RESPONDER! y dila en voz alta",
-        bomb: "👉 Di una palabra del tema y pasa el turno antes del BOOM. La bomba solo sale en el celular elegido y solo quita puntos.",
+        "100": (() => {
+          const mi = miEquipoActual(d), e = enfrentamientoDe(d);
+          if (!mi) return "👉 Estás en banca: en 100 Mexicanos miras esta partida; en los demás juegos juegas igual";
+          if (mi !== e.izq && mi !== e.der) return `👉 Tu equipo (${nombreEquipoDe(d, mi)}) juega después. Ahora: ${nombreEquipoDe(d, e.izq)} vs ${nombreEquipoDe(d, e.der)}`;
+          return "👉 Si sabes la respuesta, toca ¡RESPONDER! y dila en voz alta";
+        })(),
+        bomb: "👉 Di una palabra del tema y pasa el celular antes del BOOM. La bomba solo se ve en el celular elegido y solo quita puntos a quien lo tenga en la mano.",
         impostor: d.impostorRevealed ? "👉 Ronda terminada. Espera la siguiente" : "👉 1) Ve tu papel 2) Di tu pista 3) Vota",
         loteria: gana ? `👉 ¡Ganó ${loteriaGanador(d)?.name || "alguien"}! El conductor inicia otra partida o cambia de juego` : d.loteriaStarted ? "👉 Toca en tu tabla la carta que salga para poner tu ficha; ganas al completar con fichas" : "👉 Elige tus tablas y tu ficha",
         whoami: "👉 Lee la pista y envía: 1º +20, 2º +15, 3º +10, 4º +5, demás +2",
@@ -2928,11 +3422,12 @@
       const g = b.game || "100";
       if ((a.game || "100") !== g) return; // un ganador viejo no anuncia en el juego nuevo
       const nom = (k) => b.players?.[k]?.name || k;
-      const equipo = (t) => t === "A" ? b.teamA || "Equipo 1" : b.teamB || "Equipo 2";
+      const equipo = (t) => nombreEquipoDe(b, t);
       if (g === "100") {
+        const e = enfrentamientoDe(b);
         if (b.campeon && !a.campeon) return anunciar("🏆", `¡Ganó la partida ${equipo(b.campeon)}!`, "", g, "", `100-campeon-${b.campeon}-${b.rondasA || 0}-${b.rondasB || 0}`);
-        if ((b.rondasA || 0) > (a.rondasA || 0)) return anunciar("🔵", `¡Ronda para ${equipo("A")}!`, "", g, "", `100-ronda-a-${b.rondasA || 0}-${b.rondasB || 0}`);
-        if ((b.rondasB || 0) > (a.rondasB || 0)) return anunciar("🟠", `¡Ronda para ${equipo("B")}!`, "", g, "", `100-ronda-b-${b.rondasA || 0}-${b.rondasB || 0}`);
+        if ((b.rondasA || 0) > (a.rondasA || 0)) return anunciar("🏆", `¡Ronda para ${equipo(e.izq)}!`, "", g, "", `100-ronda-izq-${e.izq}-${b.rondasA || 0}-${b.rondasB || 0}`);
+        if ((b.rondasB || 0) > (a.rondasB || 0)) return anunciar("🏆", `¡Ronda para ${equipo(e.der)}!`, "", g, "", `100-ronda-der-${e.der}-${b.rondasA || 0}-${b.rondasB || 0}`);
         return;
       }
       if (g === "loteria") {
@@ -2980,9 +3475,10 @@
       await runTransaction(getRoomRef(), (cur) => {
         if (!cur) return undefined;
         const players = {};
-        Object.entries(cur.players || {}).forEach(([k, v]) => { players[k] = { ...(v || {}), points: 0, actuadas: 0 }; });
+        Object.entries(cur.players || {}).forEach(([k, v]) => { players[k] = { ...(v || {}), team: normalizarEquipo(v && v.team), points: 0, actuadas: 0 }; });
         return {
           ...cur, players, nocheId: ahora,
+          equiposNombres: nombresEquiposDe(cur), enfrentamiento: { izq: "1", der: "2" }, activeTeam: "1",
           historial: null, loteriaGanadores: {}, podio: false, buzzerWinner: null,
           // 100 Dijeron
           scoreA: 0, scoreB: 0, rondasA: 0, rondasB: 0, campeon: "", rondaCerrada: false,
@@ -3060,24 +3556,27 @@
       pintarPodio(data);
       pintarAyuda(data);
       pintarTurnoX(data);
+      pintarEquiposEspera(data);
+      if (document.getElementById("pantallaEquipos").style.display === "block") pintarPanelEquipos(data);
       pintarTimerHost(data);
       pintarGanadoresLoteria(data);
       pintarGanadoresWho(data);
       const isTeamGame = game === "100";
-      const teamA = data.teamA || "Equipo 1", teamB = data.teamB || "Equipo 2";
-      const activeTeam = data.activeTeam || "A", pot = data.pot || 0;
+      const enfrentamiento = enfrentamientoDe(data);
+      const teamA = nombreEquipoDe(data, enfrentamiento.izq), teamB = nombreEquipoDe(data, enfrentamiento.der);
+      const activeTeam = equipoActivoDe(data), ladoActivo = ladoActivoDe(data), pot = data.pot || 0;
 
-      document.getElementById("instructionsBox").textContent = INSTRUCTIONS[game] || "";
       const titles = Object.fromEntries(Object.entries(CONTROLES_POR_JUEGO).map(([g, c]) => [g, c.titulo]));
       document.getElementById("boardGameTitle").textContent = titles[game] || "Juego";
 
       document.getElementById("teamScoresArea").style.display = isTeamGame ? "block" : "none";
       document.getElementById("labelTeamA").textContent = teamA; document.getElementById("labelTeamB").textContent = teamB;
       document.getElementById("scoreA").textContent = data.scoreA ?? 0; document.getElementById("scoreB").textContent = data.scoreB ?? 0;
-      document.getElementById("boxA").classList.toggle("active-team", activeTeam === "A");
-      document.getElementById("boxB").classList.toggle("active-team", activeTeam === "B");
-      document.getElementById("activeTeamLabel").textContent = activeTeam === "A" ? teamA : teamB;
-      document.getElementById("audienceLabel").textContent = audienceText(data.audience || "both");
+      document.getElementById("boxA").classList.toggle("active-team", ladoActivo === "izq");
+      document.getElementById("boxB").classList.toggle("active-team", ladoActivo === "der");
+      document.getElementById("boxA").style.borderTop = `4px solid ${COLORES_EQUIPO[enfrentamiento.izq]}`;
+      document.getElementById("boxB").style.borderTop = `4px solid ${COLORES_EQUIPO[enfrentamiento.der]}`;
+      document.getElementById("activeTeamLabel").textContent = nombreEquipoDe(data, activeTeam);
       document.getElementById("potLabel").textContent = `${pot} pts`;
 
       const players = data.players || {};
@@ -3087,13 +3586,23 @@
         ? entries.map(p=>`<div class="lb-item"><span>${esc(p.name)}${p.actuadas ? ` · 🎬 ${p.actuadas}` : ""}</span><strong>${Number(p.points) || 0}</strong></div>`).join("")
         : `<div class="muted">Sin jugadores.</div>`;
 
-      const savedName = localStorage.getItem("myPlayerName") || "", savedTeam = localStorage.getItem("myPlayerTeam") || "";
-      if (savedName) document.getElementById("playerSummaryBadge").textContent = savedTeam ? `${savedName} · Eq ${savedTeam}` : savedName;
+      const savedName = localStorage.getItem("myPlayerName") || "";
+      const miEquipo = miEquipoActual(data);
+      if (savedName && !saliendoJugador) document.getElementById("playerSummaryBadge").textContent = `${savedName} · ${miEquipo ? nombreEquipoDe(data, miEquipo) : "Banca"}`;
 
       const selTeam = document.getElementById("playerTeam");
-      selTeam.options[1].text = teamA; selTeam.options[2].text = teamB;
+      EQUIPOS.forEach((id, i) => { if (selTeam.options[i]) selTeam.options[i].text = `${nombreEquipoDe(data, id)} (${conteoEquipo(data, id)}/${CUPO_EQUIPO})${conteoEquipo(data, id) >= CUPO_EQUIPO && miEquipo !== id ? " · Lleno" : ""}`; });
+      if (document.activeElement !== selTeam) selTeam.value = miEquipo;
       const buzzBtn = document.getElementById("buzzBtn");
-      buzzBtn.className = `team-buzz-btn ${(selTeam.value || "A") === "A" ? "a" : "b"}`;
+      const enElEnfrentamiento = miEquipo === enfrentamiento.izq || miEquipo === enfrentamiento.der;
+      buzzBtn.className = "team-buzz-btn";
+      buzzBtn.style.background = enElEnfrentamiento ? `linear-gradient(135deg, ${COLORES_EQUIPO[miEquipo]}, #6366f1)` : "linear-gradient(135deg, #475569, #334155)";
+      buzzBtn.textContent = enElEnfrentamiento ? "¡RESPONDER!" : miEquipo ? "👀 Tu equipo juega después" : "🪑 Estás en banca";
+      const avisoEsp = document.getElementById("avisoEspectador100");
+      avisoEsp.style.display = enElEnfrentamiento ? "none" : "block";
+      avisoEsp.textContent = miEquipo
+        ? `👀 Tu equipo (${nombreEquipoDe(data, miEquipo)}) juega después. Ahora juegan ${teamA} vs ${teamB}.`
+        : `🪑 Estás en banca en 100 Mexicanos. Ahora juegan ${teamA} vs ${teamB}. En los demás juegos juegas igual.`;
       document.getElementById("playerActiveGameLabel").textContent = titles[game];
 
       Object.values(CONTROLES_POR_JUEGO).forEach(c => { document.getElementById(c.player).style.display = "none"; });
@@ -3108,7 +3617,16 @@
         document.getElementById("hostTeamSetup").style.display = controlesDe(game).equipos ? "flex" : "none";
         document.getElementById("loteriaModeSelect").disabled = loteriaEnJuego(data);
         document.getElementById("loteriaTipoSelect").disabled = loteriaEnJuego(data);
-        document.getElementById("turnSwitchBtn").textContent = `Turno: ${activeTeam === "A" ? teamA : teamB}`;
+        document.getElementById("turnSwitchBtn").textContent = `Turno: ${nombreEquipoDe(data, activeTeam)}`;
+        EQUIPOS.forEach(id => {
+          const input = document.getElementById("editTeam" + id);
+          if (input && document.activeElement !== input) input.value = nombreEquipoDe(data, id);
+        });
+        [["enfrentaIzq", enfrentamiento.izq], ["enfrentaDer", enfrentamiento.der]].forEach(([selId, valor]) => {
+          const sel = document.getElementById(selId); if (!sel) return;
+          EQUIPOS.forEach((id, i) => { if (sel.options[i]) sel.options[i].text = `${nombreEquipoDe(data, id)} (${conteoEquipo(data, id)}/${CUPO_EQUIPO})`; });
+          if (document.activeElement !== sel) sel.value = valor;
+        });
         document.getElementById("audienceSelect").value = data.audience || "both";
         document.getElementById("loteriaModeSelect").value = data.loteriaMode || "classic";
         document.getElementById("loteriaTipoSelect").value = tipoLoteria;
@@ -3144,17 +3662,14 @@
         row.appendChild(btn); sheet.appendChild(row);
       });
 
-      document.getElementById("strikesBox").innerHTML =
-        `<span>${esc(teamA)}: ${textoX(strikesEquipo(data, "A"))}</span><span style="margin-left:14px;">${esc(teamB)}: ${textoX(strikesEquipo(data, "B"))}</span>`;
-
       const w = game === "100" && data.buzzerWinner && !String(data.buzzerWinner.name || "").includes("LOTERÍA") ? data.buzzerWinner : null;
       const banner = document.getElementById("buzzerBanner");
       if (w) {
         banner.style.display = "block";
-        const teamLabel = w.team === "A" ? teamA : w.team === "B" ? teamB : "";
-        banner.textContent = teamLabel ? `🚨 ¡${teamLabel}!` : `🚨 ${w.name}`;
+        const teamLabel = normalizarEquipo(w.team) ? nombreEquipoDe(data, w.team) : "";
+        banner.textContent = teamLabel ? `🚨 ¡${teamLabel}! (${w.name})` : `🚨 ${w.name}`;
         buzzBtn.disabled = true;
-      } else { banner.style.display = "none"; buzzBtn.disabled = false; }
+      } else { banner.style.display = "none"; buzzBtn.disabled = !enElEnfrentamiento; }
 
       const listaWho = ganadoresWho(data), yoWho = listaWho.find(g => g.key === safeKey(getPlayerName()));
       document.getElementById("whoAmIStatus").textContent = listaWho.length
@@ -3176,12 +3691,30 @@
       const enMiCelular = bombaEnEsteCelular(data), hayElegido = !!data.bombCelularKey;
       const nombreElegido = data.bombCelularName || data.bombCelularKey || "";
       const exploto = !!(bombEnd && bombEnd <= Date.now()), activa = bombEnd > Date.now();
-      // Proyección: la bomba solo se ve aquí si nadie fue elegido todavía.
-      pulse.style.display = hayElegido ? "none" : "";
-      pulse.textContent = activa ? "💣 ¡BOMBA ACTIVA!" : exploto ? "💥 ¡BOOM!" : "💣 PAUSA";
-      document.getElementById("bombBoardEstado").textContent = hayElegido
-        ? `La bomba sale en el celular de ${nombreElegido} · Tema: ${temaBomba}`
-        : "⚠️ Falta elegir en qué celular sale la bomba (botón 📱 en Conductor/Presentador). Mientras tanto se ve aquí.";
+      // Proyección (pantalla que ve todo el mundo): tema y bomba en
+      // grande siempre, haya o no celular elegido. Sin segundos ni
+      // cuenta regresiva, sin controles ni listas. El sonido sigue
+      // solo en el celular elegido; la animación visual va aquí.
+      const iconoBoard = document.getElementById("bombBoardIcono");
+      const infoCastigoBoard = data.bombCastigoInfo && data.bombCastigoInfo.ronda === bombEnd ? data.bombCastigoInfo : null;
+      pulse.textContent = activa ? "💣 ¡BOMBA ACTIVA!" : exploto ? "💥 ¡BOOM!" : "💣 La Bomba";
+      iconoBoard.textContent = exploto ? "💥" : "💣";
+      iconoBoard.classList.toggle("quieta", !activa && !exploto);
+      if (exploto && bombBoomAnimadaPara !== bombEnd) {
+        bombBoomAnimadaPara = bombEnd;
+        iconoBoard.classList.add("exploto");
+        setTimeout(() => iconoBoard.classList.remove("exploto"), 2600);
+      } else if (!exploto) iconoBoard.classList.remove("exploto");
+      document.getElementById("bombBoardEstado").textContent = activa
+        ? "💣 Di una palabra del tema y pasa el celular… ¡antes del BOOM!"
+        : exploto && !infoCastigoBoard ? "💥 ¿A quién le explotó? El conductor lo elige…"
+        : exploto ? ""
+        : "💣 La bomba se pasa de mano en mano";
+      const resultadoBoard = document.getElementById("bombBoardResultado");
+      if (exploto && infoCastigoBoard) {
+        resultadoBoard.style.display = "block";
+        resultadoBoard.textContent = `💥 A ${infoCastigoBoard.name || infoCastigoBoard.key} le explotó la bomba: −${Math.abs(infoCastigoBoard.pts)} puntos`;
+      } else { resultadoBoard.style.display = "none"; resultadoBoard.textContent = ""; }
       // Pantalla del jugador: bomba + animación solo en el celular elegido.
       const iconoBomba = document.getElementById("bombPlayerIcono");
       iconoBomba.style.display = enMiCelular ? "block" : "none";
@@ -3189,10 +3722,10 @@
       iconoBomba.classList.toggle("exploto", exploto);
       document.getElementById("bombPlayerTema").textContent = temaBomba;
       document.getElementById("bombPlayerTexto").textContent = enMiCelular
-        ? (exploto ? `💥 ¡BOOM! Explotó en tu celular. Tema: ${temaBomba}` : activa ? "💣 ¡La bomba está en TU celular! Di una palabra y pasa el turno." : "💣 La bomba saldrá en TU celular.")
-        : hayElegido ? `La bomba está en el celular de ${nombreElegido}.` : "El conductor todavía no elige en qué celular sale la bomba.";
+        ? (exploto ? `💥 ¡BOOM! Tema: ${temaBomba}` : activa ? "💣 ¡La bomba se ve en este celular! Di una palabra y pasa el celular." : "💣 La bomba se verá en este celular.")
+        : hayElegido ? `La bomba se ve en el celular de ${nombreElegido}.` : "El conductor todavía no elige en qué celular se ve la bomba.";
       const hostEstado = document.getElementById("bombHostEstado");
-      if (hostEstado) hostEstado.textContent = hayElegido ? `📱 Bomba en el celular de ${nombreElegido} · Tema: ${temaBomba}` : "⚠️ Elige el celular de la bomba con el selector o los botoncitos del presentador.";
+      if (hostEstado) hostEstado.textContent = hayElegido ? `📱 La bomba se ve en el celular de ${nombreElegido} · Tema: ${temaBomba}` : "⚠️ Elige en qué celular se ve la bomba con el selector o los botoncitos del presentador.";
       const selCel = document.getElementById("bombCelularSelect");
       if (selCel && document.activeElement !== selCel) {
         selCel.replaceChildren(new Option("Sin elegir", ""), ...jugadoresVisibles(data).map(([k, v]) => new Option(v.name || k, k)));
@@ -3318,41 +3851,86 @@
       return { qGlobalIndex: i, qUsadas: [...usadas, i] };
     }
     window.changeAudience = requireHost((audience) => { update(getRoomRef(), { audience, ...preguntaNueva(audience), customQuestion: null, revealed:{}, strikes:0, strikesA:0, strikesB:0, pot:0, rondaCerrada:false, buzzerWinner:null }); });
-    window.swapTurn = requireHost(() => { const cur = (latestState && latestState.activeTeam) || "A"; update(getRoomRef(), { activeTeam: cur==="A"?"B":"A", buzzerWinner:null }); });
-    window.saveTeamNames = requireHost(() => { update(getRoomRef(), { teamA:(document.getElementById("editTeamA").value||"Equipo 1").trim(), teamB:(document.getElementById("editTeamB").value||"Equipo 2").trim() }); });
+    window.swapTurn = requireHost(() => { update(getRoomRef(), { activeTeam: otroEquipoDe(latestState || {}), buzzerWinner:null }); });
+    window.saveTeamNames = requireHost(() => {
+      const nombres = {};
+      EQUIPOS.forEach(id => { nombres[id] = (document.getElementById("editTeam" + id).value || `Equipo ${id}`).trim().slice(0, 24) || `Equipo ${id}`; });
+      update(getRoomRef(), { equiposNombres: nombres, teamA: nombres["1"], teamB: nombres["2"] });
+      playTone("turno");
+    });
+    // El conductor acomoda qué equipo va contra cuál. Cambiar de pareja
+    // reinicia la partida de 100 (marcador, rondas, X, turno, bote y
+    // botón) sin tocar puntos de la noche ni otros juegos. Intercambiar
+    // solo los lados de la misma pareja conserva el marcador.
+    window.cambiarEnfrentamiento = requireHost((lado, valorRaw) => {
+      const d = latestState || {}, actual = enfrentamientoDe(d);
+      const nuevo = lado === "swap" ? { izq: actual.der, der: actual.izq }
+        : { ...actual, [lado === "der" ? "der" : "izq"]: normalizarEquipo(valorRaw) };
+      if (!nuevo.izq || !nuevo.der || nuevo.izq === nuevo.der) {
+        alert("Elige dos equipos diferentes para el enfrentamiento.");
+        renderState(d);
+        return;
+      }
+      if (nuevo.izq === actual.izq && nuevo.der === actual.der) return;
+      const mismaPareja = nuevo.izq === actual.der && nuevo.der === actual.izq;
+      if (mismaPareja) {
+        update(getRoomRef(), {
+          enfrentamiento: nuevo,
+          scoreA: d.scoreB || 0, scoreB: d.scoreA || 0,
+          rondasA: d.rondasB || 0, rondasB: d.rondasA || 0,
+          strikesA: strikesEquipo(d, "der"), strikesB: strikesEquipo(d, "izq"),
+          strikes: strikesEquipo(d, ladoActivoDe(d)),
+          buzzerWinner: null
+        });
+        playTone("turno");
+        return;
+      }
+      if (!confirm(`¿Cambiar el enfrentamiento a ${nombreEquipoDe(d, nuevo.izq)} vs ${nombreEquipoDe(d, nuevo.der)}?\n\nSe reinicia la partida de 100 Mexicanos (marcador, rondas, X, turno y bote). Los puntos individuales de la noche y los demás juegos no se tocan.`)) {
+        renderState(d);
+        return;
+      }
+      update(getRoomRef(), {
+        enfrentamiento: nuevo, activeTeam: nuevo.izq,
+        scoreA: 0, scoreB: 0, rondasA: 0, rondasB: 0, campeon: "", rondaCerrada: false,
+        revealed: {}, pot: 0, strikes: 0, strikesA: 0, strikesB: 0, buzzerWinner: null
+      });
+      playTone("inicio");
+    });
     function revealAnswer(idx, pts, open) { if (!isHostUnlocked && !openHostAuth()) return; const curPot = (latestState && latestState.pot) || 0; update(getRoomRef(), { [`revealed/${idx}`]:open, pot: latestState && latestState.rondaCerrada ? 0 : open?curPot+pts:Math.max(0,curPot-pts) }); }
     // Gana la partida el primer equipo con 3 rondas (de 5)
-    function ganarRonda(equipo, cambios) {
+    function ganarRonda(lado, cambios) {
       const d = latestState || {}, pot = d.pot || 0;
       if (!pot || d.campeon) return;
-      const k = equipo === "A" ? "scoreA" : "scoreB", r = equipo === "A" ? "rondasA" : "rondasB";
+      const k = lado === "der" ? "scoreB" : "scoreA", r = lado === "der" ? "rondasB" : "rondasA";
       const rondas = (d[r] || 0) + 1;
-      update(getRoomRef(), { [k]: (d[k] || 0) + pot, [r]: rondas, campeon: rondas >= 3 ? equipo : "", pot: 0, rondaCerrada: true, buzzerWinner: null, ...cambios });
+      update(getRoomRef(), { [k]: (d[k] || 0) + pot, [r]: rondas, campeon: rondas >= 3 ? equipoDelLado(d, lado) : "", pot: 0, rondaCerrada: true, buzzerWinner: null, ...cambios });
     }
-    window.awardPotToActive = requireHost(() => ganarRonda((latestState && latestState.activeTeam) || "A"));
-    window.stealPot = requireHost(() => { const t = ((latestState && latestState.activeTeam) || "A") === "A" ? "B" : "A"; ganarRonda(t, { activeTeam: t }); });
+    window.awardPotToActive = requireHost(() => ganarRonda(ladoActivoDe(latestState || {})));
+    window.stealPot = requireHost(() => { const lado = otroLado(ladoActivoDe(latestState || {})); ganarRonda(lado, { activeTeam: equipoDelLado(latestState || {}, lado) }); });
     window.addStrike = requireHost((equipo) => {
-      const t = equipo === "A" || equipo === "B" ? equipo : ((latestState && latestState.activeTeam) || "A");
-      const actual = strikesEquipo(latestState || {}, t);
+      const d = latestState || {}, lado = ladoDeEquipo(d, equipo), campo = lado === "der" ? "strikesB" : "strikesA";
+      const actual = strikesEquipo(d, lado);
       if (actual >= 3) { // tope duro: máximo 3 X por equipo en todas las rutas
-        update(getRoomRef(), { [t === "A" ? "strikesA" : "strikesB"]: 3, strikes: 3 }); // recorta estados viejos con más de 3
+        update(getRoomRef(), { [campo]: 3, strikes: 3 }); // recorta estados viejos con más de 3
         playTone("strike");
-        anunciar("❌", "Ya son 3 X", `${t === "A" ? (latestState.teamA || "Equipo 1") : (latestState.teamB || "Equipo 2")} ya tiene el máximo de 3 X.`, "100");
+        anunciar("❌", "Ya son 3 X", `${nombreEquipoDe(d, equipoDelLado(d, lado))} ya tiene el máximo de 3 X.`, "100");
         return;
       }
       const n = Math.min(3, actual + 1);
-      update(getRoomRef(), { [t === "A" ? "strikesA" : "strikesB"]: n, strikes: n });
+      update(getRoomRef(), { [campo]: n, strikes: n });
     });
     window.quitarStrike = requireHost((equipo) => {
-      const t = equipo === "A" || equipo === "B" ? equipo : ((latestState && latestState.activeTeam) || "A");
-      const n = Math.max(0, strikesEquipo(latestState || {}, t) - 1);
-      update(getRoomRef(), { [t === "A" ? "strikesA" : "strikesB"]: n, strikes: n });
+      const d = latestState || {}, lado = ladoDeEquipo(d, equipo), campo = lado === "der" ? "strikesB" : "strikesA";
+      const n = Math.max(0, strikesEquipo(d, lado) - 1);
+      update(getRoomRef(), { [campo]: n, strikes: n });
     });
     window.clearStrikes = requireHost((equipo) => {
-      if (equipo === "A" || equipo === "B") update(getRoomRef(), { [equipo === "A" ? "strikesA" : "strikesB"]: 0, strikes: 0 });
-      else update(getRoomRef(), { strikesA: 0, strikesB: 0, strikes: 0 });
+      if (equipo === "izq" || equipo === "der" || normalizarEquipo(equipo)) {
+        const lado = ladoDeEquipo(latestState || {}, equipo);
+        update(getRoomRef(), { [lado === "der" ? "strikesB" : "strikesA"]: 0, strikes: 0 });
+      } else update(getRoomRef(), { strikesA: 0, strikesB: 0, strikes: 0 });
     });
-    window.resetScores = requireHost(()=>update(getRoomRef(),{scoreA:0,scoreB:0,rondasA:0,rondasB:0,campeon:"",rondaCerrada:false,revealed:{},pot:0,strikes:0,strikesA:0,strikesB:0,buzzerWinner:null}));
+    window.resetScores = requireHost(()=>update(getRoomRef(),{scoreA:0,scoreB:0,rondasA:0,rondasB:0,campeon:"",rondaCerrada:false,revealed:{},pot:0,strikes:0,strikesA:0,strikesB:0,buzzerWinner:null,activeTeam:enfrentamientoDe(latestState || {}).izq}));
 
     window.randomQuestion = requireHost(async () => {
       const aud = (latestState && latestState.audience) || "both";
@@ -3475,7 +4053,24 @@
     };
 
     window.toggleSecretWord = () => { showSecret = !showSecret; if (latestState) renderState(latestState); };
-    window.sendBuzz = async () => { const name = getPlayerName(), team = document.getElementById("playerTeam").value || localStorage.getItem("myPlayerTeam") || ""; if (!name) return alert("Abre el menú y escribe tu nombre."); if (!latestState || latestState.game !== "100") return; if (!team) return alert("Elige equipo."); playTone("send"); await runTransaction(getRoomRef("buzzerWinner"), c => c ? undefined : { key: safeKey(name), name, team, ts: Date.now() }); };
+    window.sendBuzz = async () => {
+      const name = getPlayerName();
+      if (!name) return alert("Abre el menú y escribe tu nombre.");
+      if (!latestState || latestState.game !== "100") return;
+      const team = miEquipoActual(latestState), e = enfrentamientoDe(latestState);
+      if (!team) return alert("Estás en banca: en 100 Mexicanos miras esta partida.");
+      if (team !== e.izq && team !== e.der) return alert(`Tu equipo (${nombreEquipoDe(latestState, team)}) juega después. Ahora juegan ${nombreEquipoDe(latestState, e.izq)} vs ${nombreEquipoDe(latestState, e.der)}.`);
+      playTone("send");
+      const key = safeKey(name);
+      await runTransaction(getRoomRef(), (cur) => {
+        if (!cur || cur.game !== "100" || cur.buzzerWinner) return undefined;
+        const enf = enfrentamientoDe(cur);
+        const miTeam = normalizarEquipo(((cur.players || {})[key] || {}).team) || team;
+        if (miTeam !== enf.izq && miTeam !== enf.der) return undefined;
+        cur.buzzerWinner = { key, name, team: miTeam, ts: Date.now() };
+        return cur;
+      });
+    };
     // Victoria AUTOMÁTICA al poner la ficha que completa el patrón con fichas:
     // sin botón extra y sin que el conductor la dé. Que canten la carta no basta.
     // Si dos completan casi a la vez, la transacción registra solo al primero.
@@ -3508,7 +4103,7 @@
           const prev = cur.loteriaGanadores[key] || {};
           cur.loteriaGanadores[key] = { name, rondas: (Number(prev.rondas) || 0) + 1, ultimaTs: ts };
           cur.players = cur.players || {};
-          if (!cur.players[key]) cur.players[key] = { name, team: localStorage.getItem("myPlayerTeam") || "", points: 0 };
+          if (!cur.players[key]) cur.players[key] = { name, team: normalizarEquipo(localStorage.getItem("myPlayerTeam") || ""), points: 0 };
           return cur;
         });
         if (res.committed) stopAutoLoteria(); // sin sonido local: el cambio de estado toca "loteria" + voz una sola vez, también en este celular
