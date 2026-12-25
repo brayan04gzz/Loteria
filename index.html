@@ -373,7 +373,7 @@
     #barraJugadores .host-row { margin-top: 5px; }
     #barraJugadores input { width: 70px; }
     #barraPremios:empty { display: none; }
-    .loteria-cell.destello { animation: destello 0.5s ease-out 1; z-index: 3; }
+    .loteria-cell.destello { animation: destello 1.5s ease-out 1; z-index: 3; }
     @keyframes destello { 50% { box-shadow: inset 0 0 0 5px #facc15, 0 0 14px 6px #fff; filter: brightness(1.5); } }
     .resultado { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 8px; text-align: left; }
     .resultado > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 0.9rem; }
@@ -453,6 +453,43 @@
     #loteriaCardsStack { contain:layout; }
     #loteriaCardsStack .loteria-card-wrap { min-width:0; }
     @media (max-width:430px){ .loteria-cabecera{grid-template-columns:minmax(0,1fr) 80px; gap:6px;} .loteria-cabecera .loteria-controles{padding:5px;} .loteria-cabecera .loteria-controles > button,.loteria-cabecera .loteria-controles > select,.loteria-cabecera .loteria-controles > label{font-size:.7rem; min-height:38px;} }
+
+    /* LOTERÍA: cartones lo más grandes posible sin perder el acomodo
+       (carta arriba, tira debajo, botones fijos a un costado, cartones
+       debajo a todo el ancho). Nombres completos, sin cortar: la letra
+       escala con el ancho del cartón (cqw). */
+    #playerLoteriaArea { margin-inline: -11px; max-width: none; }
+    .cards-stack { gap: 6px; margin-top: 6px; }
+    .cards-stack.cols-1, .cards-stack.single { max-width: 100%; }
+    .loteria-card-wrap { padding: 2px; container-type: inline-size; }
+    .loteria-grid-4x4 { gap: 1px; }
+    .loteria-cell { aspect-ratio: 4 / 5; }
+    .cell-art { padding-top: 10px; }
+    .cell-art svg { width: 84%; height: 84%; }
+    .cell-name-bar { font-size: clamp(6px, 3.4cqw, 13px); letter-spacing: 0; padding: 2px 0; white-space: nowrap; overflow: visible; text-overflow: clip; }
+    .cards-stack.compact .cell-name-bar { font-size: clamp(5.5px, 3cqw, 11px); }
+    .cards-stack.mini .cell-name-bar { font-size: clamp(5px, 2.8cqw, 10px); }
+    .frijol-chip { width: 36%; height: auto; aspect-ratio: 1; }
+    .cards-stack.compact .frijol-chip, .cards-stack.mini .frijol-chip { width: 32%; height: auto; }
+    .frijol-chip.emoji { font-size: clamp(1rem, 7cqw, 2rem); }
+    /* Casillas que NO juegan en Pozo/Esquinas: bloqueadas con candado */
+    .loteria-cell.no-juega { filter: grayscale(.95) brightness(.55); cursor: not-allowed; }
+    .loteria-cell.no-juega::after { content: "🔒"; position: absolute; right: 2px; top: 2px; z-index: 5; font-size: .8rem; filter: drop-shadow(0 1px 1px #000); }
+    .loteria-cell.no-juega.marked { filter: grayscale(.4) brightness(.85); }
+    /* Crear mi cartón */
+    #pantallaCrearCarton .card { max-width: 520px; }
+    .crear-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 3px; margin: 8px 0; }
+    .crear-casilla { position: relative; aspect-ratio: 4 / 5; padding: 2px; border: 2px dashed #64748b; border-radius: 8px; background: #1c294e; color: #fff; font-weight: 900; font-size: .62rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden; }
+    .crear-casilla svg { width: 70%; height: 62%; }
+    .crear-casilla.llena { border-style: solid; border-color: #facc15; }
+    .crear-casilla.sel { outline: 4px solid #22c55e; }
+    .crear-casilla.centro { box-shadow: inset 0 0 0 2px #fef08a; }
+    .crear-mazo { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; margin-top: 8px; }
+    .crear-carta { padding: 4px 2px; border-radius: 9px; background: #0284c7; color: #fff; font-weight: 900; font-size: .58rem; line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 64px; }
+    .crear-carta svg { width: 34px; height: 34px; }
+    .crear-carta:disabled { opacity: .32; filter: grayscale(1); }
+    .crear-carta.usada { outline: 3px solid #facc15; }
+    @media (max-width: 380px) { .crear-mazo { grid-template-columns: repeat(3, minmax(0,1fr)); } }
 
     /* PRESENTADOR: primero lo que va a leer (pregunta/tema/carta) en
        grande, luego el estado, y los botones en orden de uso. Sin
@@ -543,6 +580,21 @@
       <h2 style="text-align:center; margin:12px 0 8px;">👥 Equipos</h2>
       <p class="muted" style="text-align:center;">Aquí solo te mueves <strong>tú</strong> de equipo. Mover a otras personas es del conductor. Tus puntos se conservan.</p>
       <div id="listaEquiposJugador"></div>
+    </div>
+  </div>
+  <div id="pantallaCrearCarton" class="capa">
+    <div class="card">
+      <button class="grande btn-danger" onclick="cerrarCrearCarton()">✖ Cancelar</button>
+      <h2 style="text-align:center; margin:12px 0 8px;">✏️ Crear mi cartón</h2>
+      <p class="muted" style="text-align:center;">Toca una casilla y elige su carta. Solo se puede repetir <strong>una</strong> carta, y una de las dos debe ir en el <strong>centro</strong> (casillas con borde amarillo).</p>
+      <div id="crearAviso" class="que-hago" style="display:none;"></div>
+      <div id="crearGrid" class="crear-grid"></div>
+      <div class="row">
+        <button class="btn-warn" style="flex:1;" onclick="limpiarCrearCarton()">🧹 Limpiar</button>
+        <button id="guardarCartonBtn" class="btn-ok" style="flex:2;" onclick="guardarCartonPropio()">✅ Usar este cartón</button>
+      </div>
+      <h3 style="margin:12px 0 4px;">Elige la carta</h3>
+      <div id="crearMazo" class="crear-mazo"></div>
     </div>
   </div>
   <div id="pantallaReglas" class="capa" onclick="this.style.display='none'">
@@ -779,6 +831,7 @@
         </div>
         <aside class="loteria-controles" aria-label="Controles de lotería">
           <button id="addCardBtn" class="btn-primary" onclick="addLoteriaCard()">➕ Tabla</button>
+          <button id="crearCartonBtn" class="btn-ok" onclick="abrirCrearCarton()">✏️ Crear cartón</button>
           <label class="ficha-control">Ficha:
             <select id="fichaSelect" onchange="cambiarFicha(this.value)" aria-label="Elegir ficha">
             <option value="">🫘 Frijol verde</option><option value="#ef4444">🔴 Rojo</option><option value="#2563eb">🔵 Azul</option><option value="#facc15">🟡 Amarillo</option><option value="#a855f7">🟣 Morado</option>
@@ -1008,7 +1061,7 @@
         var c = document.getElementById("connText"); if (c) c.textContent = "Cargando…";
         var q = document.getElementById("queHago"); if (q) q.textContent = "⏳ Cargando el juego, espera un segundo…";
       };
-      var nombres = "abrirEntrada abrirMenu addLoteriaCard addStrike ajustarTiempoHost alternarQR aplicarTiempoHost aplicarTiempoJuego awardBestMime awardPotToActive borrarHistorial cambiarFicha limpiarHistorialLoteria nuevaNoche cambiarPin cambiarSala cerrarEntrada cerrarSesionConductor salirJugador cambiarEnfrentamiento pintarEntradaEquipos abrirEquipos cerrarEquipos cambiarMiEquipo changeAudience changeCardCols changeGame changeLoteriaMode clearStrikes connectRoom copyPlayerLink cycleCompactCards detonateNow drawLoteriaCard elegirCelularBomba elegirEquipo elegirLoteria entrarJuego gritarBasta guardarLinkQR lockHost minimizarBarra pagarBasta ponerVolumen probarSonido randomBasta randomBombPrompt randomQuestion randomWhoAmI registerPlayer reiniciarRondasLoteria removeLoteriaCard repetirCarta replaceCard resetBuzz resetLoteriaDeck resetScores revealImpostor revisarRespuesta saltarPalabra saveTeamNames sendBuzz serConductor setMode shoutLoteria soyConductor startImpostorRound startLoteriaGame startMimeRound startRandomBomb stealPot stopBomb submitRoundAnswer swapTurn terminarBasta toggleAutoLoteria toggleDetonateBtn toggleIndividualBoard toggleSecretWord toggleSound toggleVoice verPodio verReglas cerrarPodio".split(" ");
+      var nombres = "abrirEntrada abrirMenu addLoteriaCard addStrike ajustarTiempoHost alternarQR aplicarTiempoHost aplicarTiempoJuego awardBestMime awardPotToActive borrarHistorial cambiarFicha limpiarHistorialLoteria nuevaNoche cambiarPin cambiarSala cerrarEntrada cerrarSesionConductor salirJugador cambiarEnfrentamiento pintarEntradaEquipos abrirEquipos cerrarEquipos abrirCrearCarton cerrarCrearCarton limpiarCrearCarton guardarCartonPropio elegirCasillaCrear elegirCartaCrear cambiarMiEquipo changeAudience changeCardCols changeGame changeLoteriaMode clearStrikes connectRoom copyPlayerLink cycleCompactCards detonateNow drawLoteriaCard elegirCelularBomba elegirEquipo elegirLoteria entrarJuego gritarBasta guardarLinkQR lockHost minimizarBarra pagarBasta ponerVolumen probarSonido randomBasta randomBombPrompt randomQuestion randomWhoAmI registerPlayer reiniciarRondasLoteria removeLoteriaCard repetirCarta replaceCard resetBuzz resetLoteriaDeck resetScores revealImpostor revisarRespuesta saltarPalabra saveTeamNames sendBuzz serConductor setMode shoutLoteria soyConductor startImpostorRound startLoteriaGame startMimeRound startRandomBomb stealPot stopBomb submitRoundAnswer swapTurn terminarBasta toggleAutoLoteria toggleDetonateBtn toggleIndividualBoard toggleSecretWord toggleSound toggleVoice verPodio verReglas cerrarPodio".split(" ");
       nombres.forEach(function (n) { if (!window[n]) window[n] = aviso; });
       window.cerrarAnuncio = function (ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
@@ -1088,7 +1141,7 @@
       "100": "Juegan 2 equipos de 5 personas; los demás equipos esperan y el conductor acomoda quién va contra quién. Acumula el bote por turnos: el primero de los equipos en juego que oprima su botón gana el turno. Gana la partida el equipo que gane 3 de 5 rondas. En banca o en un equipo en espera miras esta partida y juegas los demás juegos igual.",
       bomb: "Se juega con un solo celular que se pasa de mano en mano: la bomba solo se ve y suena en el celular que elija el conductor, con el tema en pantalla y animación al explotar. El dueño de ese celular no pierde automáticamente: pierde quien lo tenga en la mano cuando explote, y el conductor lo elige en la web para quitarle puntos. No se dan puntos.",
       impostor: "1. Cada quien toca Ver mi papel sin que nadie vea.\n2. Los inocentes ven la palabra; el impostor no.\n3. Por turnos digan una pista de la palabra. El impostor disimula.\n4. Voten quién es el impostor.\n5. Si el más votado es el impostor, ganan los inocentes (+25 cada uno). Si no, o si hay empate, gana el impostor (+50).",
-      loteria: "Modos: Clásico, Pozo, Esquinas, 7 loco y Carta llena (un solo cartón completamente lleno, aunque juegues con varios). El conductor canta las cartas. Toca en tu tabla las que salgan para marcarlas: tienes la carta actual y la siguiente para marcarla; si cantan una segunda carta después y aún no pusiste la ficha, esa casilla se bloquea 🔒.\nEn Clásico ganas con: una línea (acostada, parada o diagonal), un cuadro de 4 casillas en cualquier lugar, o las 4 esquinas.\nGanas al oprimir la carta en tu cartón y poner la ficha: la victoria se da cuando el patrón queda completo CON FICHAS (que canten la carta no basta), se registra sola sin gritar ni que el conductor la dé, y ahí termina la ronda. Las rondas ganadas se cuentan en su propio tablero, aparte del podio general.",
+      loteria: "Modos: Clásico, Pozo, Esquinas, 7 loco y Carta llena (un solo cartón completamente lleno, aunque juegues con varios). El conductor canta las cartas. Toca en tu tabla las que salgan para marcarlas: tienes la carta actual y la siguiente para marcarla; si cantan una segunda carta después y aún no pusiste la ficha, esa casilla se bloquea 🔒. La ficha puesta ya no se puede quitar. En Pozo y Esquinas las casillas que no juegan salen bloqueadas 🔒 y no se les puede poner ficha. Con ✏️ Crear cartón puedes armar tu propio cartón: solo se permite una carta doble y una de las dos va en el centro.\nEn Clásico ganas con: una línea (acostada, parada o diagonal), un cuadro de 4 casillas en cualquier lugar, o las 4 esquinas.\nGanas al oprimir la carta en tu cartón y poner la ficha: la victoria se da cuando el patrón queda completo CON FICHAS (que canten la carta no basta), se registra sola sin gritar ni que el conductor la dé, y ahí termina la ronda. Las rondas ganadas se cuentan en su propio tablero, aparte del podio general.",
       whoami: "Respuesta escrita: todos los que acierten ganan puntos automáticos según el orden: 1º +20, 2º +15, 3º +10, 4º +5 y los demás +2. La pregunta sigue abierta hasta que el conductor pase a la siguiente.",
       basta: "6 categorías. 10 pts por palabra única y 5 si se repite. No importan acentos ni signos.\nSi una palabra no está en el diccionario, el conductor decide si se acepta.\nCuando llenes todas toca ¡BASTA!: cada persona que termine acelera el reloj poco a poco (+0.25x por persona: x1.25, x1.5, x1.75...). El conductor puede editar el tiempo.",
       mime: "Solo el imitador ve la palabra. +5 pts a quien adivina. Al final, quien actuó bien más palabras gana +15. El conductor puede editar el tiempo del contador."
@@ -1931,10 +1984,18 @@
       }
       return { grid, twins, marked: new Set() };
     }
+    const CENTRO_LOTERIA = [5, 6, 9, 10];
+    // Casillas que juegan según el modo: Pozo = centro 2×2, Esquinas =
+    // las 4 esquinas. 7 loco (cualesquiera 7), Clásico y Carta llena
+    // usan todo el cartón (null = sin bloqueo de casillas).
+    function casillasQueJuegan(mode) {
+      if (mode === "pozo") return new Set(CENTRO_LOTERIA);
+      if (mode === "esquinas") return new Set([0, 3, 12, 15]);
+      return null;
+    }
     function checkLoteriaWin(card, mode, marcas) {
       const m = marcas || card.marked;
-      if (mode === "pozo") return [5, 6, 9, 10].every(i => m.has(i));
-      if (mode === "esquinas") return [0, 3, 12, 15].every(i => m.has(i));
+      if (mode === "pozo" || mode === "esquinas") return [...casillasQueJuegan(mode)].every(i => m.has(i));
       if (mode === "siete") return m.size >= 7;
       if (mode === "llena") return m.size >= 16;
       const lines = [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
@@ -2044,6 +2105,70 @@
     window.removeLoteriaCard = (cIdx) => { if (loteriaEnJuego(latestState)) return alert("Partida iniciada."); if (playerCards.length <= 1) return alert("Debes tener al menos 1 tabla."); playerCards.splice(cIdx, 1); savePlayerCards(); if (latestState) renderState(latestState); };
     window.addLoteriaCard = () => { if (loteriaEnJuego(latestState)) return alert("Partida iniciada."); if (playerCards.length >= 4) return alert("Máximo 4 tablas."); playerCards.push(makeCardData()); savePlayerCards(); if (latestState) renderState(latestState); };
 
+    // ✏️ Crear mi cartón: el jugador arma su 4×4 con el mazo actual.
+    // Regla de Brayan: solo UNA carta doble y una de las dos va en el
+    // centro (2×2 central). Ninguna otra repetición se permite.
+    let crearGrid = Array(16).fill(null), crearSel = 0;
+    function avisoCrear(msg) { const a = document.getElementById("crearAviso"); a.textContent = msg || ""; a.style.display = msg ? "block" : "none"; }
+    function dobleValida(grid) {
+      const conteo = {};
+      grid.forEach((c, i) => { if (c) (conteo[c] = conteo[c] || []).push(i); });
+      const grupos = Object.values(conteo);
+      return grupos.every(pos => pos.length === 1 || (pos.length === 2 && pos.some(i => CENTRO_LOTERIA.includes(i))))
+        && grupos.filter(pos => pos.length === 2).length <= 1;
+    }
+    function puedePonerEnCrear(carta, idx) { const copia = [...crearGrid]; copia[idx] = carta; return dobleValida(copia); }
+    function pintarCrearCarton() {
+      const grid = document.getElementById("crearGrid"); grid.innerHTML = "";
+      crearGrid.forEach((carta, i) => {
+        const b = document.createElement("button"); b.type = "button";
+        b.className = `crear-casilla ${carta ? "llena" : ""} ${i === crearSel ? "sel" : ""} ${CENTRO_LOTERIA.includes(i) ? "centro" : ""}`;
+        b.innerHTML = carta ? `${cardArtSVG(carta)}<span>${esc(shortCardName(carta))}</span>` : `<span>${i + 1}</span>`;
+        b.title = carta || `Casilla ${i + 1}`;
+        b.onclick = () => window.elegirCasillaCrear(i);
+        grid.appendChild(b);
+      });
+      const mazo = document.getElementById("crearMazo"); mazo.innerHTML = "";
+      LOTERIA_DECK.forEach(carta => {
+        const b = document.createElement("button"); b.type = "button";
+        b.className = `crear-carta ${crearGrid.includes(carta) ? "usada" : ""}`;
+        b.disabled = !puedePonerEnCrear(carta, crearSel);
+        b.innerHTML = `${cardArtSVG(carta)}<span>${esc(shortCardName(carta))}</span>`;
+        b.title = carta;
+        b.onclick = () => window.elegirCartaCrear(carta);
+        mazo.appendChild(b);
+      });
+      const faltan = crearGrid.filter(c => !c).length;
+      document.getElementById("guardarCartonBtn").textContent = faltan ? `✅ Usar este cartón (faltan ${faltan})` : "✅ Usar este cartón";
+    }
+    window.elegirCasillaCrear = (i) => { crearSel = i; avisoCrear(""); pintarCrearCarton(); };
+    window.elegirCartaCrear = (carta) => {
+      if (!puedePonerEnCrear(carta, crearSel)) { avisoCrear("⚠️ Esa carta ya está en tu cartón. Solo se permite una doble y una de las dos va en el centro."); return; }
+      crearGrid[crearSel] = carta; avisoCrear("");
+      const sig = crearGrid.findIndex(c => !c); if (sig >= 0) crearSel = sig;
+      pintarCrearCarton();
+    };
+    window.limpiarCrearCarton = () => { crearGrid = Array(16).fill(null); crearSel = 0; avisoCrear(""); pintarCrearCarton(); };
+    window.abrirCrearCarton = () => {
+      if (playerCards.length >= 4) return alert("Máximo 4 tablas. Quita una antes de crear tu cartón.");
+      crearGrid = Array(16).fill(null); crearSel = 0; avisoCrear(""); pintarCrearCarton();
+      document.getElementById("pantallaCrearCarton").style.display = "block";
+    };
+    window.cerrarCrearCarton = () => { document.getElementById("pantallaCrearCarton").style.display = "none"; };
+    window.guardarCartonPropio = () => {
+      const faltan = crearGrid.filter(c => !c).length;
+      if (faltan) return avisoCrear(`⚠️ Todavía faltan ${faltan} casillas por llenar.`);
+      if (!dobleValida(crearGrid)) return avisoCrear("⚠️ Solo se permite una carta doble y una de las dos va en el centro.");
+      if (playerCards.length >= 4) return alert("Máximo 4 tablas.");
+      const conteo = {}; crearGrid.forEach((c, i) => (conteo[c] = conteo[c] || []).push(i));
+      const twins = new Set(Object.values(conteo).filter(pos => pos.length === 2).flat());
+      // Entra como un cartón más, sin fichas regaladas: si la ronda ya
+      // empezó, las cartas ya cantadas se bloquean con la regla normal.
+      playerCards.push({ grid: [...crearGrid], twins, marked: new Set() });
+      savePlayerCards(); window.cerrarCrearCarton(); firmaStackLoteria = "";
+      if (latestState) renderState(latestState);
+    };
+
     function checkMarkCell(label, calledList) {
       if (!Array.isArray(calledList) || !calledList.length) return { ok: false, isLatest: false, canMark: false, expired: false, age: -1 };
       const target = normCard(label);
@@ -2071,12 +2196,13 @@
       const enJuego = started && !terminada;
       if (!playerCards.length) loadPlayerCards();
       const stack = document.getElementById("loteriaCardsStack");
+      const juegan = casillasQueJuegan(mode); // Pozo/Esquinas: el resto va bloqueado
       const colClass = cardCols === "1" || playerCards.length === 1 ? "cols-1" : "cols-2";
       const sizeClass = compactLevel === 2 ? "mini" : compactLevel === 1 ? "compact" : "";
       stack.className = `cards-stack ${colClass} ${sizeClass}`;
       let anyWon = false;
       const ultima = calledList.length ? `${calledList.length}-${calledList[calledList.length - 1]}` : "";
-      if (ultima !== destelloCarta) { destelloCarta = ultima; destelloHasta = Date.now() + 500; }
+      if (ultima !== destelloCarta) { destelloCarta = ultima; destelloHasta = Date.now() + 1500; }
       // Si nada cambió (p. ej. latidos de presencia cada 25 s), no reconstruir
       // los cartones: eso reiniciaba el destello y trababa el celular.
       // La firma se compara ANTES de borrar el stack; si se borra primero,
@@ -2106,22 +2232,27 @@
         grid.className = "loteria-grid-4x4";
         card.grid.forEach((label, idx) => {
           const check = checkMarkCell(label, calledList);
+          const noJuega = !!juegan && !juegan.has(idx);
           const isMarked = card.marked.has(idx);
           const num = DECK_NUM_MAP.get(normCard(label)) || (idx + 1);
           const tone = cardToneFixed(label);
           const shortLbl = shortCardName(label);
           const cell = document.createElement("div");
           cell.title = `#${num} ${label}`;
-          const destella = check.isLatest && Date.now() < destelloHasta;
-          cell.style.animationDelay = destella ? `-${Math.max(0, 500 - (destelloHasta - Date.now()))}ms` : "";
+          const destella = !noJuega && check.isLatest && Date.now() < destelloHasta;
+          cell.style.animationDelay = destella ? `-${Math.max(0, 1500 - (destelloHasta - Date.now()))}ms` : "";
           // TODA casilla cuya carta está en ventana se ilumina (también las
           // repetidas/gemelas y en todos los cartones): comparación por carta
           // normalizada, sin quedarse con la primera coincidencia.
-          cell.className = `loteria-cell ${tone} ${card.twins.has(idx) ? "center-twin" : ""} ${check.canMark ? "en-ventana" : ""} ${check.isLatest ? "latest-hit" : ""} ${destella ? "destello" : ""} ${isMarked ? "marked" : ""} ${check.expired && !isMarked ? "expirada" : ""}`;
-          if (check.expired && !isMarked) cell.title += " · 🔒 Ya pasaron 2 cartas cantadas: no se puede marcar";
+          cell.className = `loteria-cell ${tone} ${card.twins.has(idx) ? "center-twin" : ""} ${!noJuega && check.canMark ? "en-ventana" : ""} ${!noJuega && check.isLatest ? "latest-hit" : ""} ${noJuega ? "no-juega" : ""} ${destella ? "destello" : ""} ${isMarked ? "marked" : ""} ${check.expired && !isMarked ? "expirada" : ""}`;
+          if (noJuega) cell.title += mode === "pozo" ? " · 🔒 En Pozo solo juegan las 4 del centro" : " · 🔒 En Esquinas solo juegan las 4 esquinas";
+          else if (check.expired && !isMarked) cell.title += " · 🔒 Ya pasaron 2 cartas cantadas: no se puede marcar";
           cell.innerHTML = `<span class="cell-num-badge">${num}</span><div class="cell-art">${cardArtSVG(label)}</div><div class="cell-name-bar">${shortLbl}</div>${isMarked ? fichaHTML() : ""}`;
           cell.onclick = () => {
-            if (isMarked) { card.marked.delete(idx); savePlayerCards(); renderLoteriaStack(calledList, mode, started); return; }
+            // La ficha puesta ya NO se quita: antes al quitarla la casilla
+            // quedaba bloqueada y ya no se podía volver a poner.
+            if (isMarked) { document.getElementById("loteriaLockNote").textContent = "🫘 La ficha ya quedó puesta: no se puede quitar."; return; }
+            if (noJuega) { document.getElementById("loteriaLockNote").textContent = mode === "pozo" ? "🔒 En Pozo solo juegan las 4 del centro." : "🔒 En Esquinas solo juegan las 4 esquinas."; return; }
             if (!started || !check.ok) return;
             if (!check.canMark) {
               playTone("strike"); cell.classList.remove("sacudir"); void cell.offsetWidth; cell.classList.add("sacudir");
@@ -3756,7 +3887,8 @@
       document.getElementById("loteriaCurrent").textContent = curNum ? `#${curNum} · ${currentCard}` : currentCard;
       document.getElementById("loteriaHistory").textContent = `${called.length} / ${LOTERIA_DECK.length}`;
       document.getElementById("addCardBtn").disabled = loteriaEnJuego(data);
-      document.getElementById("loteriaLockNote").textContent = loteriaEnJuego(data) ? `Ganas con: ${({ pozo: "las 4 del centro", esquinas: "las 4 esquinas", siete: "7 cartas", llena: "carta llena: un solo cartón completo" })[mode] || "línea, cuadro de 4 o las 4 esquinas"}` : "Cambia o añade tablas.";
+      document.getElementById("crearCartonBtn").disabled = playerCards.length >= 4;
+      document.getElementById("loteriaLockNote").textContent = loteriaEnJuego(data) ? `Ganas con: ${({ pozo: "las 4 del centro", esquinas: "las 4 esquinas", siete: "7 cartas", llena: "carta llena: un solo cartón completo" })[mode] || "línea, cuadro de 4 o las 4 esquinas"}` : "Cambia, añade o crea tus tablas.";
       pintarTirasLoteria(called);
       const autoInput = document.getElementById("autoSecondsInput");
       if (autoInput && document.activeElement !== autoInput) autoInput.value = tiempoConfigurado(data, "loteria");
